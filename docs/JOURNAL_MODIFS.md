@@ -1,7 +1,7 @@
 # Journal des modifications
 
 Point de départ : `VBQ_23-11-2026_scenarios.xlsm` (22 modules standard, ~2 900 lignes).
-Point d'arrivée : `livrable/VBQ_Book_Options.xlsm` (14 modules standard, ~2 600 lignes commentaires
+Point d'arrivée : `livrable/VBQ_Book_Options.xlsm` (32 petits modules standard, ~2 800 lignes commentaires
 compris) + `Template_Rapport.xltx`.
 
 **Ce qui n'a pas changé : les résultats.** La logique financière d'origine était juste. Elle a été
@@ -43,22 +43,22 @@ limite*.
 - **Limite** — Si on supprime un nom, message clair pour le template (`ZoneRapport`) ; pour un
   paramètre c'est l'erreur Excel 1004, qui passe par le gestionnaire commun.
 
-## 3. Architecture : de 22 modules à 14, avec une règle de rangement
+## 3. Architecture : une règle de rangement
 
 - **Problème** — Les modules s'étaient empilés au fil du projet : `ModDelta` (1 fonction) à côté de
   `ModBlackSchole`, trois modules de tests, `ModExcel` et `modOutils` qui se recoupaient, préfixes
   `Mod`/`mod` mélangés, suffixe `VBQ` sur certains seulement. Et le fil d'exécution était inversé :
   `LancerSimulation → CalculerScenarios → CalculerMoteur` (les scénarios pilotaient le moteur).
-- **Après** — Trois familles : ce qui touche Excel (`modImport`, `modDonnees`, `modSorties`,
-  `modScenarios`, `modRapport`), ce qui calcule en mémoire (`modMoteur`), ce qui est pur (`modBS`,
-  `modRegles`). Plus quatre modules transverses et un pipeline linéaire dans `modBoutons`.
+- **Après** — Trois familles : ce qui touche Excel (imports, relecture des données, sorties,
+  scénarios, rapport), ce qui calcule en mémoire (le moteur), ce qui est pur (Black-Scholes, règles).
+  Plus des modules transverses et un pipeline linéaire dans `modBoutons`.
 - **Pourquoi** — Pouvoir répondre en une phrase à « où est-ce que ça se passe ? », et tester les
   règles sans classeur.
 - **Alternatives** — Un module de classe `clsBook` : plus élégant, mais hors de portée raisonnable
   après trois mois de VBA. Un seul gros module : illisible.
 - **Apport** — Voir `DOC_TECHNIQUE.md`, schéma 1.
-- **Limite** — `modMoteur` reste le plus long (~580 lignes, 27 procédures courtes). La relecture des
-  onglets en a été sortie (`modDonnees`) pour qu'il ne garde que la logique financière.
+- **Limite** — Une première version tenait en 14 modules, avec un `modMoteur` de 580 lignes. Trop
+  gros à lire d'un coup : voir l'entrée 18 pour le redécoupage.
 
 ## 4. Structures de données : des `Type` imbriqués aux tableaux simples
 
@@ -66,7 +66,7 @@ limite*.
   `Scripting.Dictionary` en liaison tardive, des `Collection` de tableaux `Variant` pour les
   événements. Difficile à suivre au débogueur et à expliquer.
 - **Après** — Des tableaux à une ou deux dimensions, alignés sur les numéros de ligne des onglets,
-  et des variables `Private m_…` dans `modMoteur` pour l'état du book.
+  et des variables regroupées dans `modBook` pour l'état du book (voir l'entrée 18).
 - **Pourquoi** — La séance J est la ligne `lig` de Marche, la veille est la ligne `lig − 1` : plus
   besoin d'un type « séance ». Chercher un ID parmi 184 trades par une boucle est instantané.
 - **Alternatives** — Garder le Dictionary (plus rapide sur de gros volumes) : inutile ici, et
@@ -91,7 +91,7 @@ limite*.
 
 - **Problème** — Le journal et l'attribution étaient écrits **ligne par ligne, cellule par cellule**
   dans la boucle des séances (`EcrireJour`) ; Position_Finale aussi.
-- **Après** — Le moteur remplit des tableaux ; `modSorties` les écrit en un bloc à la fin.
+- **Après** — Le moteur remplit des tableaux ; les modules de sortie les écrivent en un bloc à la fin.
 - **Pourquoi** — Recommandation du cours (tableaux en mémoire, limiter les accès aux cellules), et
   surtout : si la simulation échoue en route, rien n'a été écrit.
 - **Limite** — Il faut borner la taille du journal à l'avance ; la borne est calculée et expliquée
@@ -140,7 +140,7 @@ limite*.
   séance par la date. Valeur manquante = report de la veille, noté en Remarque et dans Logs.
 - **Apport** — Testé avec des fichiers source réorganisés.
 - **Limite** — Les **titres** et les noms d'onglets des fichiers fournis restent des conventions
-  (constantes privées de `modImport`) : c'est le format d'un fichier externe, pas nos onglets.
+  (constantes privées des deux modules d'import) : c'est le format d'un fichier externe, pas nos onglets.
 
 ## 11. Chemins des fichiers
 
@@ -204,6 +204,35 @@ limite*.
 Conservée telle que construite dans Excel. Retouches : titre en A1, libellés des étapes (1 à 4),
 chemins relatifs, les trois cellules de statut (idée commencée : « Statut Marche », « Statut
 Blotter ») maintenant alimentées par les macros, notes de cellule mises à jour.
+
+## 18. Second passage : écrire comme en cours, et découper plus fin
+
+- **Problème** — La première version restructurée avait encore l'air « fabriquée » : un bandeau de
+  description en tête de chaque module, des commentaires alignés en colonnes, des tournures soignées
+  avec deux-points, le mot « RAZ » que je n'emploie pas. Et des modules trop gros (`modMoteur` 580
+  lignes, `modBS` avec toutes les grecques).
+- **Référence** — Les fichiers de séance du cours (`Session_2`, `Session3`) : pas d'en-tête de module,
+  un commentaire court au-dessus du bloc, des commentaires de fin de ligne collés au code, une
+  flèche `->` pour dire « donc ».
+- **Après** —
+  - Commentaires réécrits partout : une ligne courte avant chaque procédure, abréviations (`lg`,
+    `col`, `ssj`, `pf`), `->` ou `=` à la place des deux-points, aucun bandeau, aucun alignement.
+  - **Un module par grecque** : `modDelta`, `modGamma`, `modVega`, `modTheta`, `modRho` ; `modBS`
+    garde la loi normale, `d1`, `d2` et le prix.
+  - **Moteur éclaté** : `modMoteur` (boucle), `modInventaire`, `modCouverture`, `modAttribution`,
+    `modPosition`, et `modBook` pour l'état.
+  - Autres découpages : imports (marché / blotter), contrôle des prix à part, rapport (rapport /
+    synthèse / portefeuilles), sorties (journal et attribution / position), outils (outils /
+    fichiers / format), configuration (conventions / colonnes).
+  - Procédures plus courtes : 183 au lieu de 138, 11 lignes en moyenne, la plus longue en fait 39.
+    Plus aucun module au-dessus de 220 lignes.
+- **Le compromis à connaître** — Pour répartir le moteur sur plusieurs modules, l'état du book est
+  passé de `Private` (dans un seul module) à `Public` (variables `g_…` de `modBook`). Des variables
+  globales, c'est moins protégé. Elles sont toutes au même endroit, préfixées, et remises à zéro par
+  `InitBook` à chaque simulation.
+- **Alternatives** — Tout passer en paramètre (signatures de dix arguments), ou un module de classe
+  (hors de portée raisonnable). Garder un seul gros module : c'est ce qui a été refusé.
+- **Vérification** — Mêmes chiffres au centime, 39 tests sur 39 après le redécoupage.
 
 ---
 

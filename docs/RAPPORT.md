@@ -28,14 +28,15 @@ Paramètres. Une feuille Notice, imprimable en A4, sert de mode d'emploi.
 
 ![Schéma 1 — architecture des modules](schema_architecture.png){width=78%}
 
-Quatorze modules, rangés selon une seule règle : **séparer ce qui touche à Excel, ce qui calcule en
+Une trentaine de petits modules, rangés selon une seule règle : **séparer ce qui touche à Excel, ce qui calcule en
 mémoire, et ce qui est une règle pure.**
 
 - Les modules bleus lisent ou écrivent des feuilles. Chacun lit une feuille en une fois vers un
   tableau et écrit un tableau en une fois vers une feuille.
-- `modMoteur` (orange) ne touche à aucune feuille : il reçoit deux tableaux (marché, trades), tient
-  l'état du book dans des variables privées et rend trois tableaux de résultats.
-- `modBS` et `modRegles` (vert) sont des fonctions pures : le pricer et les règles du desk (faut-il
+- Le moteur (orange) ne touche à aucune feuille : il reçoit deux tableaux (marché, trades), tient
+  l'état du book dans `modBook` et rend trois tableaux de résultats. Chaque étape de la journée a
+  son module (inventaire, couverture, attribution).
+- `modBS`, les cinq modules de grecques et `modRegles` (vert) sont des fonctions pures : le pricer et les règles du desk (faut-il
   rebalancer, combien coûte un ajustement, que rapporte le cash). Elles se testent sans classeur et
   les fonctions `BS_…` s'utilisent aussi dans une cellule.
 

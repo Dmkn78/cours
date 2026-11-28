@@ -44,8 +44,12 @@ FEUILLES = [
     ("shLogs", "Logs", "sheet4.xml"),
 ]
 FEUILLES_RESULTATS = ("sheet2.xml", "sheet3.xml", "sheet4.xml", "sheet5.xml", "sheet6.xml", "sheet7.xml", "sheet8.xml")
-MODULES = ["modConfig", "modOutils", "modLogs", "modParam", "modImport", "modDonnees", "modBS", "modRegles",
-           "modMoteur", "modSorties", "modScenarios", "modRapport", "modBoutons", "modTests"]
+MODULES = ["modConfig", "modColonnes", "modOutils", "modFichiers", "modFormat", "modLogs", "modParam",
+           "modImportMarche", "modImportBlotter", "modDonnees", "modControlePrix",
+           "modBS", "modDelta", "modGamma", "modVega", "modTheta", "modRho", "modRegles",
+           "modBook", "modMoteur", "modInventaire", "modCouverture", "modAttribution", "modPosition",
+           "modSorties", "modSortiePosition", "modScenarios", "modRapport", "modSynthese", "modPortefeuilles",
+           "modBoutons", "modTests"]
 MACROS_BOUTONS = {"ImportDonnees": "BtnImporterMarche", "ImporterBlotter": "BtnImporterBlotter",
                   "LancerSimulation": "BtnLancerSimu", "GenererRapport": "BtnGenererRapport",
                   "ExecuterTout": "BtnToutExecuter"}

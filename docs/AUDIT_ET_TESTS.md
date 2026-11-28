@@ -32,11 +32,11 @@ Mesures faites par un script sur les sources (`src/vba`), avant = classeur d'ori
 | Gestion des erreurs | 5 gestionnaires différents, certains points d'entrée sans gestionnaire | **1 gestionnaire** (`LancerPipeline`) + 3 nettoyages locaux qui relancent | Voir `DOC_TECHNIQUE.md` §6. |
 | `On Error Resume Next` | 9 | **1** | `FichierExiste`, justifié en commentaire, refermé par `On Error GoTo 0`. |
 | Restauration d'Excel après erreur | aucun réglage coupé ni restauré | `PrepExcel` / `RemiseExcel` | Écran, événements, calcul, alertes, barre d'état. Appelé aussi en cas d'erreur, avant le message. |
-| `ByVal` / `ByRef` | explicite partout | explicite partout (303 paramètres) | `ByRef` = tableaux et valeurs de sortie ; `ByVal` = tout le reste. |
-| Portée des variables | 0 variable publique | 0 variable publique | État du moteur en `Private m_…`. |
+| `ByVal` / `ByRef` | explicite partout | explicite partout (403 paramètres) | `ByRef` = tableaux et valeurs de sortie ; `ByVal` = tout le reste. |
+| Portée des variables | 0 variable publique | **28 variables `Public`, toutes dans `modBook`** | Choix assumé pour découper le moteur en six modules : l'état du book (`g_…`) est partagé par eux seuls, remis à zéro par `InitBook`. Partout ailleurs : variables locales, 2 `Private m_…`. |
 | Constantes | oui, mais nombres magiques dans le code (`"B:N,P:BF"`, `35`, `14`…) | regroupées dans `modConfig`, colonnes en `Enum` | Restent en clair : quelques largeurs de colonnes et les colonnes du petit bloc récapitulatif. |
 | Nommage | préfixes `Mod` / `mod`, suffixe `VBQ` partiel, `j_P_an` | une convention (voir `DOC_TECHNIQUE.md` §2) | |
-| Longueur des procédures | max 112 lignes | **max 45 lignes** | 138 procédures, 14 lignes en moyenne. |
+| Longueur des procédures | max 112 lignes | **max 39 lignes** | 183 procédures, 11 lignes en moyenne ; aucun module au-dessus de 220 lignes. |
 | Imbrications | max 5 niveaux | **max 3** | |
 | Répétitions | titres de tableaux, formats, gestionnaires dupliqués | briques communes (`EnteteTableau`, `NombreTable`, `Exiger`, pipeline) | |
 | Commentaire avant chaque procédure | 21 sur 117 | **toutes** | |
@@ -69,7 +69,7 @@ adaptations**, listées dans `pilote_lo.py` ; le classeur livré n'est pas modif
 
 ### 2.2 Résultats
 
-**39 tests OK sur 39**, sur le classeur livré (dernière exécution : 11 minutes, LibreOffice 24.2).
+**39 tests OK sur 39**, sur le classeur livré (dernière exécution : 14 minutes, LibreOffice 24.2, après le redécoupage en 32 modules).
 La colonne *Obtenu* est la sortie brute du banc de test.
 
 | Test | Attendu | Obtenu | Verdict |

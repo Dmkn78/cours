@@ -19,7 +19,7 @@ de scénarios et rapport de risque.
 
 ```
 livrable/                 ce qui se rend : les 4 fichiers doivent rester dans le même dossier
-  VBQ_Book_Options.xlsm     le classeur (paramètres, boutons, 14 modules VBA, notice)
+  VBQ_Book_Options.xlsm     le classeur (paramètres, boutons, 32 modules VBA, notice)
   Template_Rapport.xltx     le template du rapport
   donnees_marche_delta_hedging.xlsx, blotter_commun.xlsx    les fichiers fournis avec le sujet
 src/vba/                  les modules VBA exportés (.bas) et les modules de feuilles (.cls)

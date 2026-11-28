@@ -92,8 +92,9 @@ class Pilote:
         config = lib.getByName("modConfig")
         assert "vbObjectError" in config
         lib.replaceByName("modConfig", config.replace("vbObjectError", "-2147221504"))
+        fmt = lib.getByName("modFormat")
+        lib.replaceByName("modFormat", remplacer_corps(fmt, "Public Sub CouleurGainPerte(", "    ' neutralise dans la copie de test LibreOffice\n"))
         outils = lib.getByName("modOutils")
-        outils = remplacer_corps(outils, "Public Sub CouleurGainPerte(", "    ' neutralise dans la copie de test LibreOffice\n")
         outils = remplacer_corps(outils, "Public Function DerLigne(", DER_LIGNE_LO)
         outils = remplacer_corps(outils, "Public Function DerColonne(", DER_COLONNE_LO)
         lib.replaceByName("modOutils", outils)
