@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 600" width="860" height="600" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="f" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#333"/></marker></defs>
+<rect width="860" height="600" fill="#ffffff"/>
+<text x="20" y="26" font-size="15" text-anchor="start" font-weight="bold">Schéma 1 — Architecture : qui appelle qui (les flèches descendent)</text>
+<rect x="250" y="44" width="360" height="36" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.2"/><text x="430.0" y="63" text-anchor="middle" font-size="13.5" font-weight="bold">Feuille Paramètres : 5 boutons</text>
+<line x1="430" y1="80" x2="430" y2="102" stroke="#333" stroke-width="1.3" marker-end="url(#f)"/>
+<rect x="160" y="104" width="540" height="56" rx="6" fill="#dbe9f6" stroke="#333" stroke-width="1.2"/><text x="430.0" y="123" text-anchor="middle" font-size="13.5" font-weight="bold">modBoutons — LancerPipeline</text><text x="430.0" y="140" text-anchor="middle" font-size="11">marché → blotter → simu → rapport   ·   seul endroit où les erreurs sont attrapées</text>
+<line x1="270" y1="160" x2="130" y2="198" stroke="#333" stroke-width="1.3" marker-end="url(#f)"/>
+<line x1="430" y1="160" x2="430" y2="198" stroke="#333" stroke-width="1.3" marker-end="url(#f)"/>
+<line x1="590" y1="160" x2="730" y2="198" stroke="#333" stroke-width="1.3" marker-end="url(#f)"/>
+<rect x="30" y="200" width="200" height="56" rx="6" fill="#dbe9f6" stroke="#333" stroke-width="1.2"/><text x="130.0" y="219" text-anchor="middle" font-size="13.5" font-weight="bold">modImport</text><text x="130.0" y="236" text-anchor="middle" font-size="11">fichiers → Marche, Trades</text>
+<rect x="310" y="200" width="240" height="56" rx="6" fill="#fde9c9" stroke="#333" stroke-width="1.2"/><text x="430.0" y="219" text-anchor="middle" font-size="13.5" font-weight="bold">modMoteur — LancerSimu</text><text x="430.0" y="236" text-anchor="middle" font-size="11">état du book + boucle jour par jour</text>
+<rect x="630" y="200" width="200" height="56" rx="6" fill="#dbe9f6" stroke="#333" stroke-width="1.2"/><text x="730.0" y="219" text-anchor="middle" font-size="13.5" font-weight="bold">modRapport</text><text x="730.0" y="236" text-anchor="middle" font-size="11">template → Rapport_Book_….xlsx</text>
+<line x1="120" y1="256" x2="130" y2="298" stroke="#333" stroke-width="1.3" marker-end="url(#f)"/>
+<line x1="350" y1="256" x2="220" y2="298" stroke="#333" stroke-width="1.3" marker-end="url(#f)"/>
+<line x1="430" y1="256" x2="400" y2="298" stroke="#333" stroke-width="1.3" marker-end="url(#f)"/>
+<line x1="510" y1="256" x2="680" y2="298" stroke="#333" stroke-width="1.3" marker-end="url(#f)"/>
+<rect x="30" y="300" width="220" height="56" rx="6" fill="#dbe9f6" stroke="#333" stroke-width="1.2"/><text x="140.0" y="319" text-anchor="middle" font-size="13.5" font-weight="bold">modDonnees</text><text x="140.0" y="336" text-anchor="middle" font-size="11">relit et vérifie Marche / Trades</text>
+<rect x="290" y="300" width="220" height="56" rx="6" fill="#dbe9f6" stroke="#333" stroke-width="1.2"/><text x="400.0" y="319" text-anchor="middle" font-size="13.5" font-weight="bold">modSorties</text><text x="400.0" y="336" text-anchor="middle" font-size="11">Journal, Attribution, Position</text>
+<rect x="610" y="300" width="220" height="56" rx="6" fill="#dbe9f6" stroke="#333" stroke-width="1.2"/><text x="720.0" y="319" text-anchor="middle" font-size="13.5" font-weight="bold">modScenarios</text><text x="720.0" y="336" text-anchor="middle" font-size="11">matrices spot × vol</text>
+<line x1="140" y1="356" x2="200" y2="408" stroke="#333" stroke-width="1.3" marker-end="url(#f)"/>
+<line x1="700" y1="356" x2="330" y2="414" stroke="#333" stroke-width="1.3" marker-end="url(#f)"/>
+<line x1="318" y1="256" x2="268" y2="408" stroke="#333" stroke-width="1.3" marker-end="url(#f)" stroke-dasharray="4 3"/>
+<line x1="548" y1="256" x2="578" y2="408" stroke="#333" stroke-width="1.3" marker-end="url(#f)" stroke-dasharray="4 3"/>
+<rect x="110" y="410" width="220" height="56" rx="6" fill="#dcefdc" stroke="#333" stroke-width="1.2"/><text x="220.0" y="429" text-anchor="middle" font-size="13.5" font-weight="bold">modBS</text><text x="220.0" y="446" text-anchor="middle" font-size="11">Black-Scholes : prix + grecques</text>
+<rect x="490" y="410" width="220" height="56" rx="6" fill="#dcefdc" stroke="#333" stroke-width="1.2"/><text x="600.0" y="429" text-anchor="middle" font-size="13.5" font-weight="bold">modRegles</text><text x="600.0" y="446" text-anchor="middle" font-size="11">rebalancer ? frais, portage</text>
+<text x="430" y="486" font-size="11" text-anchor="middle" font-weight="normal">Fonctions pures : aucun accès à Excel, testables seules (modTests)</text>
+<rect x="30" y="502" width="800" height="52" rx="6" fill="#eeeeee" stroke="#333" stroke-width="1.2"/><text x="430.0" y="521" text-anchor="middle" font-size="13.5" font-weight="bold">Utilisés par tous les modules</text><text x="430.0" y="538" text-anchor="middle" font-size="11">modParam (paramètres nommés)   ·   modLogs (feuille Logs, messages)   ·   modOutils (Exiger, DerLigne…)   ·   modConfig (constantes, Enum)</text>
+<rect x="30" y="570" width="14" height="14" fill="#dbe9f6" stroke="#333"/><text x="50" y="582" font-size="11" text-anchor="start" font-weight="normal">lit ou écrit des feuilles</text>
+<rect x="220" y="570" width="14" height="14" fill="#fde9c9" stroke="#333"/><text x="240" y="582" font-size="11" text-anchor="start" font-weight="normal">calcule en mémoire (tableaux)</text>
+<rect x="450" y="570" width="14" height="14" fill="#dcefdc" stroke="#333"/><text x="470" y="582" font-size="11" text-anchor="start" font-weight="normal">règles et formules pures</text>
+<text x="650" y="582" font-size="11" text-anchor="start" font-weight="normal">- - -  le moteur appelle les règles</text>
+</svg>

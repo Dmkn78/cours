@@ -1,0 +1,61 @@
+# Book d'options couvert en delta - Notice utilisateur
+
+## 1. À quoi sert ce classeur
+Il rejoue jour par jour un book d'options européennes (portefeuilles clients, sous-jacents de la zone euro) couvert en delta par le desk : valorisation Black-Scholes, inventaire, trésorerie, P&L expliqué par les grecques, matrices de scénarios, puis rapport de risque dans un classeur Excel séparé.
+
+## 2. Lancer le programme
+Avant de commencer | Mettre dans le même dossier que le classeur : donnees_marche_delta_hedging.xlsx, blotter_commun.xlsx et Template_Rapport.xltx. Activer les macros à l'ouverture.
+Le plus simple | Onglet Paramètres, bouton « Tout exécuter » : import du marché, import du blotter, simulation, rapport. Un seul message à la fin résume chaque étape.
+Pas à pas | Boutons 1 à 4, dans l'ordre. « Générer le rapport » relance toujours la simulation : le rapport correspond donc forcément aux paramètres affichés.
+Changer un paramètre | Modifier la cellule colorée, puis relancer la simulation (bouton 3) ou le rapport (bouton 4). Inutile de réimporter les fichiers.
+Fichier introuvable | La macro propose de le sélectionner à la main et mémorise le chemin choisi.
+
+## 3. Données à renseigner (onglet Paramètres)
+Dates de début et de fin | Période affichée. Si des trades sont antérieurs au début, ils sont rejoués avant, pour que le stock, le cash et la couverture soient justes dès le premier jour.
+Stratégie de couverture | Quotidienne : à chaque clôture. Hebdomadaire : dernière séance de chaque semaine. Bande de delta : seulement quand le delta net d'un sous-jacent, en euros, dépasse le seuil.
+Coût de transaction | En points de base du montant de sous-jacent traité (5 = 0,05 %).
+Seuil Delta Cash | En euros. Ne sert que pour la stratégie Bande de delta.
+Tolérances | Écart admis entre notre prix et le prix d'exécution du blotter (0,0001) ; écart admis sur le contrôle du P&L (0,01 €).
+Chocs de spot et de vol | Grilles de la matrice de scénarios. On peut ajouter ou retirer des valeurs en bout de ligne (pas de cellule vide au milieu).
+Fichiers | Le nom seul si le fichier est dans le dossier du classeur, sinon le chemin complet.
+
+## 4. Rôle des feuilles
+Paramètres | Saisie, boutons, statut de la dernière exécution de chaque étape.
+Marche | Données importées : une ligne par séance (taux, spot et vol de chaque sous-jacent). La colonne Remarque signale les valeurs reportées de la veille.
+Trades | Blotter importé, plus 3 colonnes de contrôle : prix recalculé, écart, OK ou ECART.
+Journal | Tous les événements de la période avec leur montant cash : ouvertures, débouclages, échéances, ajustements de couverture.
+Attribution_PnL | Une ligne par séance : P&L des options par grecque, couverture, coûts, portage, total, variation de valeur du book, écart de contrôle ; puis le détail par portefeuille.
+Position_Finale | Options vivantes à la date finale, par portefeuille et sous-jacent avec sous-totaux ; couverture, cash, total du book ; récapitulatif du delta résiduel.
+Scenarios | Matrices spot x vol : P&L du book et de chaque sous-jacent par rapport à la situation de base, couverture incluse.
+Logs | Historique des exécutions : une ligne par étape, alerte ou erreur. On peut la vider à la main.
+Rapport_Book_AAAAMMJJ.xlsx | Créé dans le dossier du classeur (ou celui indiqué) : Synthese, Attribution_PnL, Scenarios, Position_Finale, Journal, Portefeuilles. Valeurs seules, sans macro ni lien.
+
+## 5. Signification des couleurs
+[saisie] Cellule colorée (Paramètres) | À saisir par l'utilisateur. Tout le reste est écrit par les macros.
+[entete] En-tête gris | Titres des tableaux écrits par les macros.
+[gain] Vert (Scenarios) | Gain par rapport à la situation de base.
+[perte] Rose (Scenarios) | Perte par rapport à la situation de base.
+ECART / ERREUR | ECART = un contrôle dépasse sa tolérance (Trades, Attribution_PnL). ERREUR en rouge dans Logs = traitement arrêté.
+
+## 6. Modèle et conventions
+Black-Scholes sans dividende, volatilité plate (une vol par sous-jacent et par date), un seul taux par date, maturité en jours calendaires / 365. Grecques : delta par option, gamma pour 1 € de spot, vega pour 1 point de vol, theta par jour, rho pour 1 % de taux.
+Chaque jour, dans l'ordre : intérêts sur le cash au taux de la veille ; P&L des options présentes la veille ; échéances réglées au payoff ; trades du jour au prix du blotter ; revalorisation ; couverture ; contrôle du P&L.
+Les fonctions BS_Prix, BS_Delta, BS_Gamma, BS_Vega, BS_Theta et BS_Rho s'utilisent aussi dans une cellule, par exemple =BS_Prix(100;105;0,5;0,02;0,2;"Call").
+
+## 7. Contrôles effectués
+Paramètres | Dates, stratégie, nombres positifs, grilles de chocs : vérifiés avant tout calcul.
+Données | Dates croissantes, nombres valides, sous-jacent connu, ID unique, débouclage rattaché à une ouverture encore en stock. Le message cite l'onglet, la ligne et la colonne.
+Prix du blotter | Chaque prix d'exécution est recalculé ; au-delà de la tolérance la ligne est marquée ECART (signalé, non bloquant).
+P&L | Chaque jour, la somme des lignes (options, couverture, coûts, portage) doit égaler la variation de valeur du book à 0,01 € près.
+En cas d'erreur | Le traitement s'arrête, les feuilles de résultats restent vides (jamais d'anciens chiffres), Excel est remis dans son état normal et l'erreur est tracée dans Logs.
+
+## 8. Résultats et conclusions (données fournies, du 02/01 au 30/06/2026, coût 5 bp)
+Quotidienne | P&L 178 357 € ; 606 ajustements ; 123 526 € de frais ; delta résiduel nul chaque soir.
+Hebdomadaire | P&L 269 917 € ; 125 ajustements ; 73 408 € de frais ; mais un risque directionnel d'environ 31 000 € par jour.
+Bande de delta (50 000 €) | P&L 171 955 € ; 452 ajustements ; 122 172 € de frais ; risque directionnel d'environ 500 € par jour.
+Le book est vendeur d'options : il encaisse le theta (+854 000 €) et paie le gamma (-816 000 €). Ce qui reste après couverture, c'est le risque de volatilité : la pire journée (-415 000 € le 08/04/2026) vient presque entièrement du vega. Les frais mangent environ 40 % du résultat brut ; le book reste gagnant tant que le coût est inférieur à 12 bp environ.
+
+## 9. Ce que le classeur apporte, et ses limites
+Ce qu'il apporte | Un suivi reproductible du book : chaque euro de P&L est rattaché à une cause, chaque flux de cash à un événement du journal. Les trois stratégies se comparent en changeant une seule cellule.
+Ce qu'il n'apporte pas | Pas de couverture du gamma ni du vega, pas de dividendes, pas de smile de volatilité, pas de données de marché en direct, pas de passage d'ordres.
+Limites | Couverture en quantités fractionnaires au cours de clôture. Une valeur de marché manquante est reportée de la veille. Sur la dernière ligne du fichier de marché, la règle hebdomadaire ne couvre que si c'est un vendredi. Les conclusions valent pour le jeu de données fourni.
