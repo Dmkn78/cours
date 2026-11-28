@@ -28,7 +28,7 @@ Paramètres. Une feuille Notice, imprimable en A4, sert de mode d'emploi.
 
 ![Schéma 1 — architecture des modules](schema_architecture.png){width=78%}
 
-72 petits modules (un sujet par module, 36 lignes en moyenne), regroupés en familles et rangés selon une seule règle : **séparer ce qui touche à Excel, ce qui calcule en
+60 petits modules (un sujet par module, une cinquantaine de lignes en moyenne), regroupés en familles et rangés selon une seule règle : **séparer ce qui touche à Excel, ce qui calcule en
 mémoire, et ce qui est une règle pure.**
 
 - Les modules bleus lisent ou écrivent des feuilles. Chacun lit une feuille en une fois vers un

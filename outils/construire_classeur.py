@@ -18,8 +18,8 @@ Dans Excel on n'a pas besoin de cet outil : on modifie le code dans VBE comme d'
 Le conteneur OLE de vbaProject.bin est ecrit par LibreOffice (necessaire pour lancer l'outil).
 """
 import argparse
-import math
 import glob
+import math
 import os
 import re
 import subprocess
@@ -235,45 +235,7 @@ def ajouter_styles(styles):
         f'<xf numFmtId="0" fontId="0" fillId="{g0 + 1}" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1">{haut}</xf>',  # legende : perte
     ])
     noms = ["titre", "section", "texte", "tabA", "tabB", "saisie", "entete", "gain", "perte"]
-    st = {n: x0 + i for i, n in enumerate(noms)}
-
-    # feuille Parametres : bandeau, sections, cases de saisie jaunes, aide en gris, statuts
-    MARINE, BLEU, JAUNE, GRIS, TRAIT = "FF1F3864", "FFD9E1F2", "FFFFF2CC", "FFF2F2F2", "FFBFBFBF"
-    calibri = '<name val="Calibri"/><family val="2"/><scheme val="minor"/></font>'
-    f1 = ajouter("fonts", [f'<font><b/><sz val="16"/><color rgb="FFFFFFFF"/>{calibri}',
-                           f'<font><i/><sz val="10"/><color rgb="FF595959"/>{calibri}',
-                           f'<font><b/><sz val="11"/><color rgb="{MARINE}"/>{calibri}',
-                           f'<font><i/><sz val="10"/><color rgb="{MARINE}"/>{calibri}',
-                           f'<font><sz val="10"/><color rgb="FF404040"/>{calibri}'])
-    plein = lambda rgb: f'<fill><patternFill patternType="solid"><fgColor rgb="{rgb}"/><bgColor indexed="64"/></patternFill></fill>'    # noqa: E731
-    g1 = ajouter("fills", [plein(MARINE), plein(BLEU), plein(JAUNE), plein(GRIS)])
-    cote = lambda nom, mis: f'<{nom} style="thin"><color rgb="{TRAIT}"/></{nom}>' if mis else f"<{nom}/>"    # noqa: E731
-    bord = lambda gauche, droite: ("<border>" + cote("left", gauche) + cote("right", droite) + cote("top", True)    # noqa: E731
-                                   + cote("bottom", True) + "<diagonal/></border>")
-    b1 = ajouter("borders", [bord(True, True), bord(True, False), bord(False, False), bord(False, True)])
-    assert 'numFmtId="181"' not in styles
-    ajouter("numFmts", ['<numFmt numFmtId="181" formatCode="\\+0.0;\\-0.0;0"/>'])
-    centre = '<alignment horizontal="center" vertical="center"/>'
-    retrait = '<alignment horizontal="left" vertical="center" indent="1"/>'
-
-    def xf(police=0, fond=0, bordure=0, fmt=0, alignement=retrait):
-        return (f'<xf numFmtId="{fmt}" fontId="{police}" fillId="{fond}" borderId="{bordure}" xfId="0" applyNumberFormat="1" '
-                f'applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">{alignement}</xf>')
-
-    saisie = lambda fmt: xf(fond=g1 + 2, bordure=b1, fmt=fmt, alignement=centre)    # noqa: E731
-    param = {
-        "p_titre": xf(police=f1, fond=g1), "p_aide_haut": xf(police=f1 + 1), "p_aide": xf(police=f1 + 1),
-        "p_section": xf(police=f1 + 2, fond=g1 + 1), "p_section_note": xf(police=f1 + 3, fond=g1 + 1),
-        "p_libelle": xf(), "p_libelle_gras": xf(police=5),
-        "p_date": saisie(169), "p_texte": saisie(0), "p_general": saisie(0), "p_milliers": saisie(3),
-        "p_dec4": saisie(164), "p_dec2": saisie(2), "p_pct": saisie(10), "p_chocspot": saisie(171), "p_chocvol": saisie(181),
-        "p_fichier_g": xf(fond=g1 + 2, bordure=b1 + 1), "p_fichier_m": xf(fond=g1 + 2, bordure=b1 + 2),
-        "p_fichier_d": xf(fond=g1 + 2, bordure=b1 + 3),
-        "p_statut": xf(police=f1 + 4, fond=g1 + 3),
-    }
-    x1 = ajouter("cellXfs", list(param.values()))
-    st.update({n: x1 + i for i, n in enumerate(param)})
-    return styles, st
+    return styles, {n: x0 + i for i, n in enumerate(noms)}
 
 
 def feuille_notice(chemin_notice, st):
@@ -322,176 +284,39 @@ def feuille_notice(chemin_notice, st):
     return xml, n
 
 
-# ------------------------------------------------------------------ feuille Parametres
-# La feuille est decrite ligne par ligne. Les plages nommees (P_ = parametre, E_ = statut), les
-# validations, la place des 5 boutons et celle des notes en decoulent : le VBA ne connait que les noms.
-CHOCS_SPOT = [-0.2, -0.1, -0.05, 0, 0.05, 0.1, 0.2]
-CHOCS_VOL = [-10, -5, 0, 5, 10]
-PARAM = [
-    ("titre", "Book d'options couvert en delta"),
-    ("aide", "Cellules jaunes = à saisir. Les traitements se lancent dans l'ordre, de haut en bas. Mode d'emploi : onglet Notice."),
-    ("vide",),
-    ("section", "Simulation", ""),
-    ("param", "Date de début", "P_DateDebut", 46024, "date", "1re séance du calcul (jj/mm/aaaa)"),
-    ("param", "Date de fin", "P_DateFin", 46203, "date", "dernière séance du calcul"),
-    ("param", "Stratégie de couverture", "P_Strat", "Quotidienne", "texte", "liste : Quotidienne, Hebdomadaire ou Bande de delta"),
-    ("param", "Coût de transaction", "P_CoutTransac", 5, "general", "bp du montant traité à chaque ajustement de couverture"),
-    ("param", "Seuil Delta Cash", "P_SeuilDeltaCash", 50000, "milliers", "€, sert seulement à la stratégie Bande de delta"),
-    ("vide",),
-    ("section", "Contrôles", ""),
-    ("param", "Tolérance prix d'exécution", "P_TolerancePrix", 0.0001, "dec4", "écart admis entre le prix du blotter et le prix Black-Scholes recalculé"),
-    ("param", "Tolérance contrôle P&L", "P_ToleranceControle", 0.01, "dec2", "€, écart admis entre le P&L expliqué et la variation de valeur du book"),
-    ("param", "Plancher de vol", "P_PlancherVol", 0.01, "pct", "vol minimale gardée après un choc de vol (scénarios)"),
-    ("vide",),
-    ("section", "Scénarios", "pour ajouter un choc : l'écrire à droite du dernier, sans case vide entre deux"),
-    ("grille", "Chocs de spot (variation relative)", "P_ChocsSpot", CHOCS_SPOT, "chocspot"),
-    ("grille", "Chocs de vol (points de vol)", "P_ChocsVol", CHOCS_VOL, "chocvol"),
-    ("vide",),
-    ("section", "Fichiers", "nom seul si le fichier est dans le dossier du classeur, sinon chemin complet"),
-    ("fichier", "Données de marché", "P_FichierMarche", "donnees_marche_delta_hedging.xlsx"),
-    ("fichier", "Blotter", "P_FichierBlotter", "blotter_commun.xlsx"),
-    ("fichier", "Template du rapport", "P_FichierTemplate", "Template_Rapport.xltx"),
-    ("fichier", "Dossier du rapport (vide = dossier du classeur)", "P_DossierRapport", None),
-    ("vide",),
-    ("section", "Traitements", "à droite de chaque bouton : date et bilan du dernier passage"),
-    ("bouton", "1. Importer le marché", "E_Marche"),
-    ("bouton", "2. Importer le blotter", "E_Blotter"),
-    ("bouton", "3. Lancer la simulation", "E_Simu"),
-    ("bouton", "4. Générer le rapport (relance la simulation)", "E_Rapport"),
-    ("bouton", "Tout exécuter (étapes 1 à 4)", None),
-]
-LIBELLES_BOUTONS = ["Importer le marché", "Importer le blotter", "Lancer la simulation", "Générer le rapport", "Tout exécuter"]
-HAUTEURS = {"titre": 30, "aide": 18, "vide": 9, "section": 20, "param": 19.5, "grille": 19.5, "fichier": 19.5, "bouton": 25.5}
-LARGEURS = [44, 26] + [11.5] * 6            # colonnes A a H
-DER_COL = "H"
-# un bouton = dans la colonne B, a 6 px des bords de sa cellule (px -> EMU : x 9525)
-BTN_PX = (6, 3, 181, 30)                     # gauche, haut, droite, bas
-# ancienne cellule d'une note du classeur d'origine -> nom de la plage ou elle va (None = libelle en colonne A)
-NOTES = {"B2": ("P_DateDebut", "B"), "B14": ("P_FichierMarche", "B"), "B15": ("P_FichierBlotter", "B"), "A17": ("P_DossierRapport", "A")}
-
-
-def feuille_parametres(xml, st):
-    """reconstruit la feuille Parametres ; renvoie (xml, {nom de plage: reference}, [lignes des boutons])"""
-    lettres = "ABCDEFGH"
-    lignes, noms, lig_boutons, n = [], {}, [], 0
-    for desc in PARAM:
-        n += 1
-        genre = desc[0]
-        c = []
-        if genre == "titre":
-            c = [xml_cellule(f"A{n}", desc[1], st["p_titre"])] + [xml_cellule(f"{x}{n}", None, st["p_titre"]) for x in lettres[1:]]
-        elif genre == "aide":
-            c = [xml_cellule(f"A{n}", desc[1], st["p_aide_haut"])]
-        elif genre == "section":
-            c = [xml_cellule(f"A{n}", desc[1], st["p_section"]), xml_cellule(f"B{n}", None, st["p_section"]),
-                 xml_cellule(f"C{n}", desc[2] or None, st["p_section_note"])]
-            c += [xml_cellule(f"{x}{n}", None, st["p_section"]) for x in lettres[3:]]
-        elif genre == "param":
-            _, libelle, nom, valeur, style, aide = desc
-            c = [xml_cellule(f"A{n}", libelle, st["p_libelle"]), xml_cellule(f"B{n}", valeur, st["p_" + style]),
-                 xml_cellule(f"C{n}", aide, st["p_aide"])]
-            noms[nom] = f"$B${n}"
-        elif genre == "grille":
-            _, libelle, nom, valeurs, style = desc
-            c = [xml_cellule(f"A{n}", libelle, st["p_libelle"])]
-            c += [xml_cellule(f"{lettres[1 + i]}{n}", v, st["p_" + style]) for i, v in enumerate(valeurs)]
-            noms[nom] = f"$B${n}:${lettres[len(valeurs)]}${n}"
-        elif genre == "fichier":
-            _, libelle, nom, valeur = desc
-            c = [xml_cellule(f"A{n}", libelle, st["p_libelle"]), xml_cellule(f"B{n}", valeur, st["p_fichier_g"])]
-            c += [xml_cellule(f"{x}{n}", None, st["p_fichier_m"]) for x in lettres[2:-1]]
-            c += [xml_cellule(f"{DER_COL}{n}", None, st["p_fichier_d"])]
-            noms[nom] = f"$B${n}"
-        elif genre == "bouton":
-            _, libelle, nom = desc
-            c = [xml_cellule(f"A{n}", libelle, st["p_libelle_gras" if nom is None else "p_libelle"])]
-            if nom:
-                c += [xml_cellule(f"{x}{n}", None, st["p_statut"]) for x in lettres[2:]]
-                noms[nom] = f"$C${n}"
-            lig_boutons.append(n)
-        lignes.append(f'<row r="{n}" ht="{HAUTEURS[genre]}" customHeight="1">' + "".join(c) + "</row>")
-    assert len(lig_boutons) == len(MACROS_BOUTONS)
-
-    cell = lambda nom: noms[nom].replace("$", "")        # noqa: E731
-    dv = [
-        ('type="list"', cell("P_Strat"), '<formula1>"Quotidienne,Hebdomadaire,Bande de delta"</formula1>'),
-        ('type="date" operator="greaterThan"', cell("P_DateDebut") + " " + cell("P_DateFin"), "<formula1>36526</formula1>"),
-        ('type="decimal" operator="greaterThanOrEqual"', cell("P_CoutTransac"), "<formula1>0</formula1>"),
-        ('type="decimal" operator="greaterThan"', " ".join(cell(x) for x in ("P_SeuilDeltaCash", "P_TolerancePrix", "P_ToleranceControle")),
-         "<formula1>0</formula1>"),
-        ('type="decimal"', cell("P_PlancherVol"), "<formula1>0</formula1><formula2>1</formula2>"),
-    ]
-    validations = f'<dataValidations count="{len(dv)}">' + "".join(
-        f'<dataValidation {t} allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="{ref}">{f}</dataValidation>'
-        for t, ref, f in dv) + "</dataValidations>"
-
-    # on garde l'enveloppe d'origine (espaces de noms, dessin, boutons) et on refait le contenu
-    tete = xml[:xml.index("<sheetPr")]
-    queue = xml[xml.index("<pageMargins"):]
-    for ancienne, nouvelle in MACROS_BOUTONS.items():
-        assert f'macro="[0]!{ancienne}"' in queue, ancienne
-        queue = queue.replace(f'macro="[0]!{ancienne}"', f'macro="[0]!{nouvelle}"')
-    queue = re.sub(r"<pageSetup [^>]*/>", '<pageSetup paperSize="9" orientation="landscape" r:id="rId1"/>', queue, count=1)
-    ancres = iter(lig_boutons)
-    queue, nb = re.subn(r"<from>.*?</from><to>.*?</to>", lambda m: ancre_bouton(next(ancres), ""), queue, flags=re.S)
-    assert nb == len(lig_boutons), nb
-    cols = "".join(f'<col min="{i + 1}" max="{i + 1}" width="{w}" customWidth="1"/>' for i, w in enumerate(LARGEURS))
-    xml = (tete + '<sheetPr codeName="shParam"><pageSetUpPr fitToPage="1"/></sheetPr>'
-           f'<dimension ref="A1:{DER_COL}{n}"/>'
-           f'<sheetViews><sheetView showGridLines="0" tabSelected="1" workbookViewId="0"><selection activeCell="{cell("P_Strat")}" sqref="{cell("P_Strat")}"/></sheetView></sheetViews>'
-           '<sheetFormatPr baseColWidth="10" defaultRowHeight="15"/>'
-           f"<cols>{cols}</cols><sheetData>" + "".join(lignes) + "</sheetData>" + validations + queue)
-    return xml, noms, lig_boutons
-
-
-def ancre_bouton(lig, prefixe="xdr:"):
-    """ancre d'un bouton (dessin et controle de la feuille) : colonne B de la ligne lig"""
-    g, h, d, b = (v * 9525 for v in BTN_PX)
-    p = "xdr:"
-    coin = lambda dx, dy: f"<{p}col>1</{p}col><{p}colOff>{dx}</{p}colOff><{p}row>{lig - 1}</{p}row><{p}rowOff>{dy}</{p}rowOff>"    # noqa: E731
-    return f"<{prefixe}from>{coin(g, h)}</{prefixe}from><{prefixe}to>{coin(d, b)}</{prefixe}to>"
-
-
-def replacer_boutons_et_notes(drawing, vml, notes, noms, lig_boutons):
-    """deplace les 5 boutons et les 4 notes de cellule vers la nouvelle mise en page, renomme les boutons"""
-    ancres = iter(lig_boutons)
-    drawing, nb = re.subn(r"<xdr:from>.*?</xdr:from><xdr:to>.*?</xdr:to>", lambda m: ancre_bouton(next(ancres)), drawing, flags=re.S)
-    assert nb == len(lig_boutons), nb
-    anciens = re.findall(r"<a:t>([^<]*)</a:t>", drawing)
-    assert len(anciens) == len(LIBELLES_BOUTONS), anciens
-    for ancien, nouveau in zip(anciens, LIBELLES_BOUTONS):
-        assert drawing.count(f"<a:t>{ancien}</a:t>") == 1 and vml.count(f">{ancien}</font>") == 1, ancien
-        drawing = drawing.replace(f"<a:t>{ancien}</a:t>", f"<a:t>{nouveau}</a:t>")
-        vml = vml.replace(f">{ancien}</font>", f">{nouveau}</font>")
-
-    # VML : une forme par note (x:Row / x:Column, base 0) puis une par bouton, dans l'ordre du fichier
-    cible = {}
-    for ancienne, (nom, col) in NOTES.items():
-        lig = int(re.search(r"\d+", noms[nom]).group(0))
-        cible[ancienne] = (col, lig)
-        assert f'<comment ref="{ancienne}"' in notes, ancienne
-    notes = re.sub(r'<comment ref="([A-Z]+\d+)"', lambda m: '<comment ref="%s%d"' % cible[m.group(1)], notes)
-    g, h, d, b = BTN_PX
-    ancres = iter(lig_boutons)
-
-    def forme(m):
-        bloc = m.group(0)
-        if 'ObjectType="Button"' in bloc:
-            lig = next(ancres) - 1
-            return re.sub(r"<x:Anchor>[^<]*</x:Anchor>", f"<x:Anchor>\n    1, {g}, {lig}, {h}, 1, {d}, {lig}, {b}</x:Anchor>", bloc)
-        lig0, col0 = int(re.search(r"<x:Row>(\d+)</x:Row>", bloc).group(1)), int(re.search(r"<x:Column>(\d+)</x:Column>", bloc).group(1))
-        col, lig = cible["AB"[col0] + str(lig0 + 1)]
-        c = "AB".index(col)
-        bloc = re.sub(r"<x:Anchor>[^<]*</x:Anchor>", f"<x:Anchor>\n    {c + 1}, 15, {max(lig - 2, 0)}, 10, {c + 3}, 79, {lig + 2}, 8</x:Anchor>", bloc)
-        bloc = re.sub(r"<x:Row>\d+</x:Row>", f"<x:Row>{lig - 1}</x:Row>", bloc)
-        return re.sub(r"<x:Column>\d+</x:Column>", f"<x:Column>{c}</x:Column>", bloc)
-
-    vml, nb = re.subn(r"<v:shape .*?</v:shape>", forme, vml, flags=re.S)
-    assert nb == len(NOTES) + len(lig_boutons), nb
-    return drawing, vml, notes
-
-
 # ------------------------------------------------------------------ construction initiale
+def retoucher_parametres(xml):
+    """feuille Parametres : chemins relatifs, libelles, statuts, boutons rebranches"""
+    xml = re.sub(r'<sheetPr codeName="[^"]*"/>', '<sheetPr codeName="shParam"/>', xml)
+    xml = re.sub(r"<sheetView [^>]*>", '<sheetView tabSelected="1" zoomScale="110" workbookViewId="0">', xml, count=1)
+    xml = re.sub(r'<selection [^>]*/>', '<selection activeCell="B4" sqref="B4"/>', xml, count=1)
+    xml = re.sub(r'<dimension ref="[^"]*"/>', '<dimension ref="A1:H29"/>', xml)
+    for ancienne, nouvelle in MACROS_BOUTONS.items():
+        assert f'macro="[0]!{ancienne}"' in xml, ancienne
+        xml = xml.replace(f'macro="[0]!{ancienne}"', f'macro="[0]!{nouvelle}"')
+    cellules = [
+        ("A1", "Paramètres : cellules colorées = à saisir (mode d'emploi : onglet Notice)", 15),
+        ("A5", "Coût de transaction (bp du montant traité)", "garder"),
+        ("A6", "Seuil Delta Cash (€, stratégie Bande de delta)", "garder"),
+        ("C6", "P_SeuilDeltaCash", "garder"), ("C7", "P_TolerancePrix", "garder"),
+        ("C8", "P_ToleranceControle", "garder"), ("C9", "P_PlancherVol", "garder"),
+        ("B14", "donnees_marche_delta_hedging.xlsx", "garder"),
+        ("B15", "blotter_commun.xlsx", "garder"),
+        ("B16", "Template_Rapport.xltx", "garder"),
+        ("A19", "1. Importer le marché", "garder"), ("A20", "2. Importer le blotter", "garder"),
+        ("A21", "3. Lancer la simulation", "garder"), ("A22", "4. Générer le rapport (relance la simulation)", "garder"),
+        ("A23", "Tout exécuter (étapes 1 à 4)", "garder"),
+        ("A25", "Statut marché", "garder"), ("A26", "Statut blotter", "garder"), ("A27", "Statut simulation", "garder"),
+        ("B27", None, "garder"), ("A28", "Statut rapport", "garder"),
+        # titres de blocs sur les lignes vides, meme gris que les en-tetes ecrits par les macros (style 29)
+        ("A10", "Scénarios", 29), ("B10", None, 29), ("A13", "Fichiers", 29), ("B13", None, 29),
+        ("A18", "Traitements", 29), ("B18", None, 29), ("A24", "Dernier passage", 29), ("B24", None, 29),
+    ]
+    for ref, valeur, style in cellules:
+        xml = poser_cellule(xml, ref, valeur, style)
+    return xml
+
+
 def construire_initial(base, src, notice, sortie):
     z = zipfile.ZipFile(base)
     parts = {n: z.read(n) for n in z.namelist()}
@@ -508,9 +333,7 @@ def construire_initial(base, src, notice, sortie):
     verifier_vba(vba_bin, sources)
     parts["xl/vbaProject.bin"] = vba_bin
 
-    # 2. styles, puis feuilles existantes : CodeName, resultats vides, Parametres refaite, onglet actif = Parametres
-    styles, st = ajouter_styles(txt("xl/styles.xml"))
-    parts["xl/styles.xml"] = styles.encode("utf-8")
+    # 2. feuilles existantes : CodeName, resultats vides, onglet actif = Parametres
     for code, _, fichier in FEUILLES:
         if fichier is None:
             continue
@@ -521,7 +344,7 @@ def construire_initial(base, src, notice, sortie):
         if fichier in FEUILLES_RESULTATS:
             xml = vider_feuille(xml)
         if code == "shParam":
-            xml, noms_param, lig_boutons = feuille_parametres(xml, st)
+            xml = retoucher_parametres(xml)
         parts[nom] = xml.encode("utf-8")
 
     # 3. boutons (dessin VML) et notes de cellule
@@ -529,6 +352,7 @@ def construire_initial(base, src, notice, sortie):
     for ancienne, nouvelle in MACROS_BOUTONS.items():
         assert f"[0]!{ancienne}<" in vml, ancienne
         vml = vml.replace(f"[0]!{ancienne}<", f"[0]!{nouvelle}<")
+    parts["xl/drawings/vmlDrawing1.vml"] = vml.encode("utf-8")
     notes = txt("xl/comments1.xml")
     remplacements = {
         "Faire attention sur la version PC fixe et PC portable.": "Saisir une vraie date (jj/mm/aaaa). L'affichage dépend du PC (FR ou EN), pas le calcul.",
@@ -544,12 +368,11 @@ def construire_initial(base, src, notice, sortie):
     i = notes.index("Solution temporaire")
     j = notes.index("</t>", i)
     notes = notes[:i] + "Vide = le rapport est rangé dans le dossier du classeur." + notes[j:]
-    dessin, vml, notes = replacer_boutons_et_notes(txt("xl/drawings/drawing1.xml"), vml, notes, noms_param, lig_boutons)
-    parts["xl/drawings/drawing1.xml"] = dessin.encode("utf-8")
-    parts["xl/drawings/vmlDrawing1.vml"] = vml.encode("utf-8")
     parts["xl/comments1.xml"] = notes.encode("utf-8")
 
-    # 4. feuille Notice
+    # 4. styles + feuille Notice
+    styles, st = ajouter_styles(txt("xl/styles.xml"))
+    parts["xl/styles.xml"] = styles.encode("utf-8")
     xml_notice, nb_lig_notice = feuille_notice(notice, st)
     parts["xl/worksheets/sheet9.xml"] = xml_notice.encode("utf-8")
     ordre.insert(ordre.index("xl/worksheets/sheet8.xml") + 1, "xl/worksheets/sheet9.xml")
@@ -584,8 +407,8 @@ def construire_initial(base, src, notice, sortie):
     wb = re.sub(r'<workbookView [^>]*/>', '<workbookView xWindow="-120" yWindow="-120" windowWidth="29040" windowHeight="17520" activeTab="1"/>', wb)
     noms = dict(re.findall(r'<definedName name="([^"]+)">([^<]*)</definedName>', wb))
     noms.pop("StrategieSimulee")
-    assert set(noms) <= set(noms_param), set(noms) - set(noms_param)       # tous les parametres d'origine sont repris
-    noms = {k: "Parametres!" + v for k, v in noms_param.items()}
+    noms.update({"E_Marche": "Parametres!$B$25", "E_Blotter": "Parametres!$B$26", "E_Simu": "Parametres!$B$27",
+                 "E_Rapport": "Parametres!$B$28"})
     defs = "".join(f'<definedName name="{k}">{v}</definedName>' for k, v in sorted(noms.items(), key=lambda kv: kv[0].lower()))
     defs += f'<definedName name="_xlnm.Print_Area" localSheetId="0">Notice!$A$1:$B${nb_lig_notice}</definedName>'
     wb = re.sub(r"<definedNames>.*?</definedNames>", "<definedNames>" + defs + "</definedNames>", wb, flags=re.S)
@@ -602,16 +425,6 @@ def construire_initial(base, src, notice, sortie):
                  f'<TitlesOfParts><vt:vector size="{len(titres)}" baseType="lpstr">'
                  + "".join(f"<vt:lpstr>{echapper(t)}</vt:lpstr>" for t in titres) + "</vt:vector></TitlesOfParts>", app, flags=re.S)
     parts["docProps/app.xml"] = app.encode("utf-8")
-
-    # 7. plus aucune formule de cellule : la chaine de calcul d'origine n'a plus lieu d'etre (Excel la recree au besoin)
-    del parts["xl/calcChain.xml"]
-    ordre.remove("xl/calcChain.xml")
-    ct = parts["[Content_Types].xml"].decode("utf-8")
-    ct, nb1 = re.subn(r'<Override PartName="/xl/calcChain.xml"[^>]*/>', "", ct)
-    rels, nb2 = re.subn(r'<Relationship [^>]*Target="calcChain.xml"[^>]*/>', "", parts["xl/_rels/workbook.xml.rels"].decode("utf-8"))
-    assert nb1 == 1 and nb2 == 1, (nb1, nb2)
-    parts["[Content_Types].xml"] = ct.encode("utf-8")
-    parts["xl/_rels/workbook.xml.rels"] = rels.encode("utf-8")
 
     ecrire_zip(sortie, parts, ordre)
 

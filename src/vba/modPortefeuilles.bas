@@ -1,13 +1,12 @@
 Attribute VB_Name = "modPortefeuilles"
 Option Explicit
-Option Private Module
 
-' col du comparatif -> 5 col d'activite, puis les 7 composantes de PnL (PF_PNL + composante)
+' col du comparatif -> 5 col d'activite puis les 7 composantes de PnL (PF_PNL + composante)
 ' puis les 5 grecques en EUR (PF_GRECQUES + composante)
 Private Const PF_PNL As Long = 5
 Private Const PF_GRECQUES As Long = 12
 
-' onglet Portefeuilles du rapport -> 1 lg par client, pour comparer ce que chaque profil laisse au desk
+' onglet Portefeuilles du rapport -> 1 lg par client pour comparer ce que chaque profil laisse au desk
 Public Sub EcrirePortefeuilles(ByVal ancre As Range, ByRef attrib As Variant, ByRef trades As Variant, _
     ByRef pos As Variant, ByRef pf() As String, ByVal nbPf As Long)
     Dim comparatif() As Variant, p As Long, c As Long
@@ -18,7 +17,7 @@ Public Sub EcrirePortefeuilles(ByVal ancre As Range, ByRef attrib As Variant, By
         ActivitePf comparatif, p, trades, attrib(LIG_DEBUT, AT_DATE), attrib(UBound(attrib, 1), AT_DATE)
         ' PnL options cumule par composante
         For c = CP_DELTA To CP_OPTIONS
-            comparatif(p, PF_PNL + c) = SommeColonne(attrib, ColAttribPf(p, c))
+            comparatif(p, PF_PNL + c) = SommeColonne(attrib, ColAttribPf(p, c)) ' modOutils + modMapping
         Next c
         GrecquesFinalesPf comparatif, p, pos
     Next p
@@ -26,7 +25,7 @@ Public Sub EcrirePortefeuilles(ByVal ancre As Range, ByRef attrib As Variant, By
 End Sub
 
 ' activite d'un client sur la periode -> nb d'ouvertures et de debouclages
-' moneyness moyenne a l'ouverture, primes nettes (+ encaissees, - payees par le desk)
+' moneyness moyenne a l'ouverture + primes nettes (+ encaissees / - payees par le desk)
 Private Sub ActivitePf(ByRef comparatif() As Variant, ByVal p As Long, ByRef trades As Variant, _
     ByVal dateDeb As Date, ByVal dateFin As Date)
     Dim t As Long, nbOuv As Long, nbDeb As Long, moneyness As Double, primes As Double
@@ -65,7 +64,7 @@ Private Sub GrecquesFinalesPf(ByRef comparatif() As Variant, ByVal p As Long, By
     Next c
 End Sub
 
-' lg du sous-total d'un pf dans Position_Finale (celle sans ssj), 0 si absente
+' lg du sous-total d'un pf dans Position_Finale (celle sans ssj) sinon 0
 Private Function LigSousTotalPf(ByRef pos As Variant, ByVal nomPf As String) As Long
     Dim lig As Long
     For lig = LIG_DEBUT To UBound(pos, 1)

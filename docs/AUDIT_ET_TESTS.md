@@ -34,9 +34,9 @@ Mesures faites par un script sur les sources (`src/vba`), avant = classeur d'ori
 | Restauration d'Excel après erreur | aucun réglage coupé ni restauré | `PrepExcel` / `RemiseExcel` | Écran, événements, calcul, alertes, barre d'état. Appelé aussi en cas d'erreur, avant le message. |
 | `ByVal` / `ByRef` | explicite partout | explicite partout (403 paramètres) | `ByRef` = tableaux et valeurs de sortie ; `ByVal` = tout le reste. |
 | Portée des variables | 0 variable publique | **28 variables `Public`, toutes dans `modBook`** | Choix assumé pour découper le moteur en plusieurs modules : l'état du book (`g_…`) est partagé par eux seuls, remis à zéro par `InitBook`. Partout ailleurs : variables locales, 2 `Private m_…`. |
-| Constantes | oui, mais nombres magiques dans le code (`"B:N,P:BF"`, `35`, `14`…) | dans `modConventions`, `modLibelles`, `modErreurs` ; colonnes en `Enum` (`modCol…`, un module par onglet) | Restent en clair : quelques largeurs de colonnes et les colonnes du petit bloc récapitulatif. |
+| Constantes | oui, mais nombres magiques dans le code (`"B:N,P:BF"`, `35`, `14`…) | toutes les constantes partagées dans **`modConst`** (conventions, libellés, codes d'erreur, numéros de colonnes) | Restent en clair : quelques largeurs de colonnes et les colonnes du petit bloc récapitulatif. |
 | Nommage | préfixes `Mod` / `mod`, suffixe `VBQ` partiel, `j_P_an` | une convention (voir `DOC_TECHNIQUE.md` §2) | |
-| Longueur des procédures | max 112 lignes | **max 40 lignes** | 183 procédures, 11 lignes en moyenne (la plus longue : 40) ; 72 modules, 36 lignes en moyenne, le plus long (`modMoteur`) en fait 116. |
+| Longueur des procédures | max 112 lignes | **max 40 lignes** | 183 procédures, 11 lignes en moyenne (la plus longue : 40) ; 60 modules, une cinquantaine de lignes en moyenne. Les plus longs : `modConst` (150 lignes de constantes) et `modMoteur` (116). |
 | Imbrications | max 5 niveaux | **max 3** | |
 | Répétitions | titres de tableaux, formats, gestionnaires dupliqués | briques communes (`EnteteTableau`, `NombreTable`, `Exiger`, pipeline) | |
 | Commentaire avant chaque procédure | 21 sur 117 | **toutes** | |
@@ -69,7 +69,7 @@ adaptations**, listées dans `pilote_lo.py` ; le classeur livré n'est pas modif
 
 ### 2.2 Résultats
 
-**39 tests OK sur 39**, sur le classeur livré (dernière exécution : 15 minutes, LibreOffice 24.2, après le redécoupage en 72 modules et la refonte de la feuille Paramètres).
+**39 tests OK sur 39**, sur le classeur livré (dernière exécution : 14 minutes, LibreOffice 24.2, sur la version à 60 modules).
 La colonne *Obtenu* est la sortie brute du banc de test.
 
 | Test | Attendu | Obtenu | Verdict |
@@ -147,9 +147,7 @@ La colonne *Obtenu* est la sortie brute du banc de test.
 | Non vérifié | Pourquoi | Risque |
 |---|---|---|
 | **Ouverture du classeur dans Excel** : chargement du projet VBA écrit sans Excel, compilation | Pas d'Excel. Le projet a été relu sans erreur par trois lecteurs indépendants (olefile, oletools, LibreOffice) | **Le point le plus important à contrôler.** Plan B au §4. |
-| Les 5 boutons de la feuille Paramètres | Les macros ont été appelées par leur nom, pas par un clic. Les boutons ont été **déplacés et renommés par script** avec la nouvelle mise en page (ancre dans la feuille, dans le dessin et dans le VML) | Moyen : à l'ouverture, vérifier que chaque bouton est bien dans sa ligne et lance la bonne macro (clic droit → Affecter une macro). |
-| **Apparence de la feuille Paramètres** (bandeau, sections, cellules jaunes, statuts à droite des boutons) | Feuille reconstruite par script, vue seulement par un rendu LibreOffice | Esthétique : couleurs, largeurs et hauteurs à ajuster dans Excel si besoin. Le code n'en dépend pas (plages nommées). |
-| `Option Private Module` | Accepté par LibreOffice, mais c'est Excel qui décide de ce qui apparaît dans Alt+F8 | Très faible : instruction standard. Attendu dans Alt+F8 : les 5 `Btn…` et `LancerTests`, rien d'autre. |
+| Les 5 boutons de la feuille Paramètres | Les macros ont été appelées par leur nom, pas par un clic | Faible : ce sont les boutons d'origine, seul le nom de la macro affectée a changé dans le fichier. |
 | Mise en forme conditionnelle des scénarios | `FormatConditions` absent de LibreOffice | Faible : API standard. |
 | `Workbooks.Add(Template:=…)` et format réel `.xlsx` du rapport | Non implémentés par LibreOffice (qui écrit ici un fichier au format Excel 97) | Faible : appels standards. Le **contenu** du rapport est vérifié. |
 | `End(xlUp)` / `End(xlToLeft)` | Émulation LibreOffice non fiable | Très faible : idiome Excel le plus courant. |
@@ -171,15 +169,14 @@ La colonne *Obtenu* est la sortie brute du banc de test.
    reportées), 184 trades (0 écart de prix), 125 séances simulées, **book final 178 357,39 €**,
    0 jour en écart, rapport `Rapport_Book_20260630.xlsx`.
 3. **Ouvrir le rapport** : six onglets, pas de macro, vert / rouge dans Scenarios, graphique empilé
-   dans Synthese. Sur la feuille Paramètres, les 4 statuts à droite des boutons sont remplis.
-   *Alt+F8* ne doit proposer que les 5 macros `Btn…` et `LancerTests`.
+   dans Synthese. Sur la feuille Paramètres, les 4 statuts du bloc « Dernier passage » sont remplis.
 4. **Macro `LancerTests`** (*Alt+F8*) : « Tests OK ».
 5. Rejouer deux ou trois tests du §2 à la main (renommer un onglet, mettre du texte dans un spot).
 6. Ajuster l'apparence du template et de la Notice si besoin, puis **enregistrer** le classeur avec
    ses résultats.
 
 **Plan B si Excel refuse le projet VBA à l'ouverture** (message de réparation) : laisser Excel
-réparer, enregistrer en `.xlsm`, puis dans l'éditeur VBA importer les 72 fichiers `src/vba/mod*.bas`
+réparer, enregistrer en `.xlsm`, puis dans l'éditeur VBA importer les 60 fichiers `src/vba/mod*.bas`
 (on peut les sélectionner tous d'un coup en les glissant de l'explorateur Windows vers la fenêtre de projet)
 (*Fichier → Importer un fichier*) et renommer les feuilles dans la fenêtre Propriétés (`(Name)`) :
 `shNotice`, `shParam`, `shMarche`, `shTrades`, `shJournal`, `shAttrib`, `shPosition`,

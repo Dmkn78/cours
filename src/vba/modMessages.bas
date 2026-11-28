@@ -1,6 +1,5 @@
 Attribute VB_Name = "modMessages"
 Option Explicit
-Option Private Module
 
 Private Const TITRE_MSG As String = "Book d'options - VBQ"
 
@@ -14,12 +13,12 @@ Public Sub NoterErreur(ByVal origine As String, ByVal numero As Long, ByVal desc
     Dim message As String
 
     message = MessageErreur(numero, description)
-    NoterLog NIV_ERREUR, origine, message
+    NoterLog NIV_ERREUR, origine, message ' modLogs
     MsgBox message & vbCrLf & vbCrLf & "Traitement arrete pendant : " & origine & "." & vbCrLf & _
         "Le detail est dans la feuille Logs.", vbExclamation, TITRE_MSG
 End Sub
 
-' nos erreurs ont deja un message clair, le reste = pb VBA pas prevu
+' nos erreurs ont deja un message clair. le reste = pb VBA pas prevu
 Private Function MessageErreur(ByVal numero As Long, ByVal description As String) As String
     Select Case numero
         Case ERR_PARAM

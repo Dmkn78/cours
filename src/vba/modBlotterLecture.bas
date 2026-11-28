@@ -1,20 +1,17 @@
 Attribute VB_Name = "modBlotterLecture"
 Option Explicit
-Option Private Module
 
-Private Const ONGLET_BLOTTER As String = "Blotter" ' onglet du fichier fourni
-
-' ouvre le fichier, charge l'onglet en memoire, referme
+' ouvre le fichier -> charge l'onglet en memoire -> referme
 Public Function LireFichierBlotter() As Variant
     Dim wbSource As Workbook, chemin As String
     Dim numero As Long, descr As String
 
-    chemin = CheminFichierParam("P_FichierBlotter")
+    chemin = CheminFichierParam("P_FichierBlotter") ' modParametresFichiers
     Exiger Not ClasseurOuvert(NomFichier(chemin)), ERR_FICHIER, _
-        "Fermer d'abord " & NomFichier(chemin) & " (deja ouvert dans Excel)."
+        "Fermer d'abord " & NomFichier(chemin) & " (deja ouvert dans Excel)." ' modFichiers
     Set wbSource = Workbooks.Open(Filename:=chemin, UpdateLinks:=0, ReadOnly:=True)
     On Error GoTo FermerSource ' quoi qu'il arrive on referme le fichier
-    LireFichierBlotter = TableOnglet(wbSource, ONGLET_BLOTTER)
+    LireFichierBlotter = TableOnglet(wbSource, ONGLET_BLOTTER) ' modFichiers
     wbSource.Close SaveChanges:=False
     Exit Function
 
@@ -25,7 +22,7 @@ FermerSource:
     Err.Raise numero, "VBQ", descr ' on relance pour le bouton
 End Function
 
-' les 18 titres du blotter, dans l'ordre de l'enum ColTrade
+' les 18 titres du blotter dans l'ordre des constantes TR_
 Private Function TitresBlotter() As Variant
     TitresBlotter = Array("ID", "Portefeuille", "Nature", "ID_origine", "Date_trade", "Sous_jacent", _
         "Type", "Moneyness", "Strike", "Echeance", "Quantite", "Spot_trade", "Taux_trade", _
@@ -41,7 +38,7 @@ Public Sub RangerBlotter(ByRef brut As Variant, ByRef trades() As Variant)
     nbLig = UBound(brut, 1)
     ReDim trades(1 To nbLig, TR_ID To TR_PRIME)
     For col = TR_ID To TR_PRIME
-        colSource = ColTitre(brut, titres(col - TR_ID)) ' Array() part de 0
+        colSource = ColTitre(brut, titres(col - TR_ID)) ' modOutils -> Array() part de 0
         Exiger colSource > 0, ERR_DONNEES, "Colonne '" & titres(col - TR_ID) & "' absente du blotter."
         For lig = LIG_TITRES To nbLig
             trades(lig, col) = brut(lig, colSource)

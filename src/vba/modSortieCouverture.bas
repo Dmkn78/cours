@@ -1,8 +1,7 @@
 Attribute VB_Name = "modSortieCouverture"
 Option Explicit
-Option Private Module
 
-' 1 lg de couverture par ssj -> delta = 1 par titre, autres grecques a 0
+' 1 lg de couverture par ssj -> delta = 1 par titre et autres grecques a 0
 Public Sub LignesCouverture(ByRef feuille() As Variant, ByRef lig As Long, ByRef ssj() As String, ByVal nbSsj As Long, _
     ByRef posHedge() As Double, ByRef spotFin() As Double, ByRef totalBook() As Double)
     Dim k As Long, c As Long, valeur As Double
@@ -35,5 +34,5 @@ Public Sub LignesCashEtTotal(ByRef feuille() As Variant, ByRef lig As Long, ByVa
     totalBook(PO_VALEUR) = totalBook(PO_VALEUR) + cash
 
     lig = lig + 1
-    LigneSomme feuille, lig, LIB_TOTAL_BOOK, "", "", totalBook
+    LigneSomme feuille, lig, LIB_TOTAL_BOOK, "", "", totalBook ' modSortieOptions
 End Sub

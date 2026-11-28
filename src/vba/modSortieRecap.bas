@@ -1,8 +1,7 @@
 Attribute VB_Name = "modSortieRecap"
 Option Explicit
-Option Private Module
 
-' recap par ssj tous pf confondus -> delta EUR des options, de la couverture, ce qui reste
+' recap par ssj tous pf confondus -> delta EUR des options + de la couverture + ce qui reste
 ' + les autres grecques en EUR
 Public Sub RecapParSsj(ByRef feuille() As Variant, ByRef lig As Long, ByRef ssj() As String, ByVal nbSsj As Long, _
     ByRef posHedge() As Double, ByRef spotFin() As Double, ByRef parSsj() As Double)
@@ -33,7 +32,7 @@ End Sub
 Public Sub FormatRecap(ByVal ligRecap As Long, ByVal nbSsj As Long)
     With shPosition
         .Cells(ligRecap, 1).Font.Bold = True
-        EnteteTableau .Cells(ligRecap + 1, 1).Resize(1, 8)
+        EnteteTableau .Cells(ligRecap + 1, 1).Resize(1, 8) ' modFormat
         .Cells(ligRecap + 2, 2).Resize(nbSsj, 7).NumberFormat = "#,##0.00"
     End With
 End Sub

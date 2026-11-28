@@ -5,7 +5,7 @@ compatibilite VBA (c'est bien le code VBA du classeur qui tourne, mais PAS dans 
 
 LibreOffice n'implemente pas tout le modele objet d'Excel. La copie de test recoit donc 3
 adaptations, appliquees ici et nulle part ailleurs (le classeur livre n'est pas modifie) :
-  1. 2 constantes d'Excel absentes de LibreOffice : vbObjectError est remplace par sa valeur dans modErreurs,
+  1. 2 constantes d'Excel absentes de LibreOffice : vbObjectError est remplace par sa valeur dans modConst,
      xlOpenXMLWorkbook est defini dans un module ZShimLO ;
   2. CouleurGainPerte (mise en forme conditionnelle) est neutralisee : FormatConditions n'existe pas ;
   3. Workbooks.Add(Template:=...) est remplace par Workbooks.Open(...) : l'argument Template est ignore.
@@ -89,15 +89,15 @@ class Pilote:
         self.doc = self.desktop.loadComponentFromURL(url, "_blank", 0, (pv("Hidden", False), pv("MacroExecutionMode", 4)))
         lib = self.doc.BasicLibraries.getByName("VBAProject")
         lib.insertByName("ZShimLO", SHIM)
-        erreurs = lib.getByName("modErreurs")
-        assert "vbObjectError" in erreurs
-        lib.replaceByName("modErreurs", erreurs.replace("vbObjectError", "-2147221504"))
+        const = lib.getByName("modConst")
+        assert "vbObjectError" in const
+        lib.replaceByName("modConst", const.replace("vbObjectError", "-2147221504"))
         fmt = lib.getByName("modFormat")
         lib.replaceByName("modFormat", remplacer_corps(fmt, "Public Sub CouleurGainPerte(", "    ' neutralise dans la copie de test LibreOffice\n"))
-        plages = lib.getByName("modPlages")
-        plages = remplacer_corps(plages, "Public Function DerLigne(", DER_LIGNE_LO)
-        plages = remplacer_corps(plages, "Public Function DerColonne(", DER_COLONNE_LO)
-        lib.replaceByName("modPlages", plages)
+        outils = lib.getByName("modOutils")
+        outils = remplacer_corps(outils, "Public Function DerLigne(", DER_LIGNE_LO)
+        outils = remplacer_corps(outils, "Public Function DerColonne(", DER_COLONNE_LO)
+        lib.replaceByName("modOutils", outils)
         rapport = lib.getByName("modRapport")
         assert "Workbooks.Add(Template:=cheminTemplate)" in rapport
         lib.replaceByName("modRapport", rapport.replace("Workbooks.Add(Template:=cheminTemplate)", "Workbooks.Open(Filename:=cheminTemplate)"))

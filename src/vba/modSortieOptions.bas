@@ -1,6 +1,5 @@
 Attribute VB_Name = "modSortieOptions"
 Option Explicit
-Option Private Module
 
 ' les options arrivent deja rangees par pf puis ssj
 ' on recopie et on glisse un sous-total a chaque fois que le ssj ou le pf change
@@ -13,7 +12,7 @@ Public Sub LignesOptions(ByRef feuille() As Variant, ByRef lig As Long, ByRef po
     ReDim sousTotPf(PO_ID To PO_RHO_EUR)
     For n = 1 To nbOptions
         lig = lig + 1
-        k = NumDansListe(CStr(pos(n, PO_SSJ)), ssj, nbSsj)
+        k = NumDansListe(CStr(pos(n, PO_SSJ)), ssj, nbSsj) ' modOutils
         CopierOption feuille, lig, pos, n, sousTotSsj, sousTotPf, totalBook, parSsj, k
 
         If FinGroupe(pos, n, nbOptions, PO_SSJ) Then
@@ -46,7 +45,7 @@ Private Sub CopierOption(ByRef feuille() As Variant, ByVal lig As Long, ByRef po
     Next c
 End Sub
 
-' fin du groupe ? -> plus de lg apres, ou la suivante change de pf (ou de ssj si on regarde le ssj)
+' fin du groupe ? -> plus de lg apres ou la suivante change de pf (ou de ssj si on regarde le ssj)
 Private Function FinGroupe(ByRef pos() As Variant, ByVal n As Long, ByVal nbOptions As Long, ByVal colGroupe As Long) As Boolean
     If n = nbOptions Then
         FinGroupe = True

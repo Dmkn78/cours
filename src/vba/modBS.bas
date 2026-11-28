@@ -1,7 +1,7 @@
 Attribute VB_Name = "modBS"
 Option Explicit
 
-' +1 pour un call, -1 pour un put -> on ecrit chaque formule 1 seule fois
+' +1 = call / -1 = put -> chaque formule ecrite 1 seule fois
 Public Function SigneOption(ByVal typeOption As String) As Long
     Select Case UCase(Trim(typeOption))
         Case "CALL"
@@ -20,7 +20,7 @@ Public Sub VerifEntreesBS(ByVal spot As Double, ByVal strike As Double, ByVal ma
     Exiger vol > 0 Or maturite = 0, ERR_DONNEES, "Black-Scholes : la vol doit etre > 0 avant l'echeance."
 End Sub
 
-' d1, seulement si maturite > 0
+' d1 -> seulement si maturite > 0
 Public Function BS_d1(ByVal spot As Double, ByVal strike As Double, ByVal maturite As Double, _
     ByVal taux As Double, ByVal vol As Double) As Double
     BS_d1 = (Log(spot / strike) + (taux + vol * vol / 2) * maturite) / (vol * Sqr(maturite))
@@ -32,8 +32,9 @@ Public Function BS_d2(ByVal spot As Double, ByVal strike As Double, ByVal maturi
     BS_d2 = BS_d1(spot, strike, maturite, taux, vol) - vol * Sqr(maturite)
 End Function
 
-' prix du call ou du put, maturite en annees (jours / 365), taux et vol en decimal
-' marche aussi dans une cellule, ex =BS_Prix(100;105;0,5;0,02;0,2;"Call")
+' prix du call ou du put
+' maturite en annees (jours / 365) + taux et vol en decimal
+' marche aussi dans une cellule -> =BS_Prix(100;105;0,5;0,02;0,2;"Call")
 Public Function BS_Prix(ByVal spot As Double, ByVal strike As Double, ByVal maturite As Double, _
     ByVal taux As Double, ByVal vol As Double, ByVal typeOption As String) As Double
     Dim signe As Long, d1 As Double, d2 As Double, strikeActu As Double
@@ -50,5 +51,5 @@ Public Function BS_Prix(ByVal spot As Double, ByVal strike As Double, ByVal matu
     d1 = BS_d1(spot, strike, maturite, taux, vol)
     d2 = BS_d2(spot, strike, maturite, taux, vol)
     strikeActu = strike * Exp(-taux * maturite)
-    BS_Prix = signe * (spot * LoiN(signe * d1) - strikeActu * LoiN(signe * d2))
+    BS_Prix = signe * (spot * LoiN(signe * d1) - strikeActu * LoiN(signe * d2)) ' modLoiNormale
 End Function

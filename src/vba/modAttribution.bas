@@ -1,6 +1,5 @@
 Attribute VB_Name = "modAttribution"
 Option Explicit
-Option Private Module
 
 ' PnL du jour sur le stock de la veille
 ' on revalorise chaque option avec le marche de J (PnL reel) et on l'explique
@@ -26,9 +25,9 @@ Private Sub ExpliquerOption(ByVal t As Long, ByVal lig As Long, ByRef comp() As 
 
     k = g_ssjTrade(t)
     qte = g_qteRest(t)
-    nbJours = DateDiff("d", JourSeance(lig - 1), JourSeance(lig))
-    dSpot = SpotSeance(lig, k) - SpotSeance(lig - 1, k)
-    dVolPts = (VolSeance(lig, k) - VolSeance(lig - 1, k)) * PTS_PAR_UNITE
+    nbJours = DateDiff("d", JourSeance(lig - 1), JourSeance(lig)) ' modSeance
+    dSpot = SpotSeance(lig, k) - SpotSeance(lig - 1, k) ' modSeance
+    dVolPts = (VolSeance(lig, k) - VolSeance(lig - 1, k)) * PTS_PAR_UNITE ' modSeance
     dTauxPct = (g_marche(lig, MA_TAUX) - g_marche(lig - 1, MA_TAUX)) * PTS_PAR_UNITE
 
     comp(CP_DELTA) = qte * g_grecPrec(t, CP_DELTA) * dSpot
@@ -36,7 +35,7 @@ Private Sub ExpliquerOption(ByVal t As Long, ByVal lig As Long, ByRef comp() As 
     comp(CP_VEGA) = qte * g_grecPrec(t, CP_VEGA) * dVolPts
     comp(CP_THETA) = qte * g_grecPrec(t, CP_THETA) * nbJours
     comp(CP_RHO) = qte * g_grecPrec(t, CP_RHO) * dTauxPct
-    comp(CP_OPTIONS) = qte * (PrixOption(t, lig) - g_prixPrec(t)) ' PnL reel
+    comp(CP_OPTIONS) = qte * (PrixOption(t, lig) - g_prixPrec(t)) ' modSeance -> PnL reel
     comp(CP_RESIDUEL) = comp(CP_OPTIONS)
     For c = CP_DELTA To CP_RHO
         comp(CP_RESIDUEL) = comp(CP_RESIDUEL) - comp(c)

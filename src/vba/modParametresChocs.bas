@@ -1,8 +1,7 @@
-Attribute VB_Name = "modParamChocs"
+Attribute VB_Name = "modParametresChocs"
 Option Explicit
-Option Private Module
 
-' les 2 grilles de chocs, verif ici pour pas planter a la fin de la simu
+' les 2 grilles de chocs -> verif ici pour pas planter a la fin de la simu
 Public Sub VerifChocs()
     Dim chocs As Variant, i As Long
 
@@ -20,7 +19,7 @@ Public Function RecupChocs(ByVal nomPlage As String) As Variant
     Dim chocs() As Double, valeur As Variant
 
     Set depart = shParam.Range(nomPlage).Cells(1, 1)
-    nb = DerColonne(shParam, depart.Row) - depart.Column + 1
+    nb = DerColonne(shParam, depart.Row) - depart.Column + 1 ' modOutils
     Exiger nb >= 1, ERR_PARAM, nomPlage & " : aucun choc renseigne."
     ReDim chocs(1 To nb)
     For i = 1 To nb

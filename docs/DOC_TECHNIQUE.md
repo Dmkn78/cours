@@ -25,19 +25,19 @@ Tout tient en une phrase d'architecture :
 |---|---|---|
 | Feuilles | Toujours par **CodeName** : `shParam`, `shMarche`, `shTrades`, `shJournal`, `shAttrib`, `shPosition`, `shScenarios`, `shLogs`, `shNotice` | On peut renommer ou déplacer les onglets sans casser le code. Aucun nom d'onglet n'est écrit dans une constante. |
 | Cellules importantes | Toujours par **plage nommée** : `P_xxx` = paramètre, `E_xxx` = statut d'exécution, `R_xxx` = zone du template de rapport | Même idée : on peut déplacer les cellules, et le code se lit (`ParamNombre("P_CoutTransac")`). |
-| Modules | `mod` + sujet + précision : `modMarcheImport`, `modMarcheLecture`, `modSortieJournal`, `modDelta`… | Un module = un seul sujet, petit (36 lignes en moyenne, le plus long en fait une centaine). Les modules d'une même famille commencent pareil, donc ils se suivent dans l'explorateur de VBE. Pas de bandeau d'en-tête : le nom du module suffit. |
-| Visibilité | `Private` par défaut ; `Public` seulement si un autre module s'en sert. `Option Private Module` en tête de tous les modules sauf ceux des boutons, des tests et du pricer | Avec autant de modules, beaucoup de procédures sont `Public`. Sans cette ligne elles apparaîtraient toutes dans Alt+F8. Avec, la liste des macros ne montre que les 5 boutons et `LancerTests`, et seules les fonctions `BS_…` sont proposées dans les cellules. |
+| Modules | `mod` + sujet + précision : `modMarcheImport`, `modMarcheSeances`, `modSortieJournal`, `modDelta`… | Un module = un seul sujet, petit (une cinquantaine de lignes en moyenne). Les modules d'une même famille commencent pareil, donc ils se suivent dans l'explorateur de VBE. Pas de bandeau d'en-tête : le nom du module suffit. |
+| Visibilité | `Private` par défaut ; `Public` seulement si un autre module s'en sert | On voit tout de suite ce qu'un module offre aux autres. Conséquence connue : quelques procédures `Public` sans argument (`InitBook`, `PrepExcel`…) apparaissent dans Alt+F8 à côté des macros des boutons. |
 | Procédures | Verbe court + objet : `Recup…` (lire), `Verif…` (contrôler), `Ecrire…` (restituer), `Noter…` (tracer), `Maj…`, `Topo…` | Le nom dit ce que ça fait. Les fonctions `BS_…` gardent leur préfixe car elles servent aussi dans les cellules. |
 | Variables | Français court : `lig`, `col`, `nbSsj`, `qte`, `jour`, `deltaNet`. `k` = n° de sous-jacent, `p` = n° de portefeuille, `t` = ligne de trade | Les mêmes lettres veulent dire la même chose dans tous les modules. |
 | État du book | Variables `Public g_…`, **toutes dans `modBook`** et nulle part ailleurs | C'est ce qui permet de découper le moteur en plusieurs modules sans passer dix tableaux en paramètre. Le préfixe `g_` signale une variable partagée. Les rares variables propres à un module sont `Private m_…`. |
-| Constantes | `MAJUSCULES_AVEC_TIRETS` : conventions du sujet dans `modConventions`, libellés dans `modLibelles`, codes d'erreur dans `modErreurs` ; une constante qui ne sert qu'à un module reste `Private` dans ce module | Pas de nombre magique. Les positions de colonnes sont des `Enum` (`TR_QTE`, `AT_FRAIS`, `PO_DELTA_EUR`). |
+| Constantes | `MAJUSCULES_AVEC_TIRETS`, **toutes les constantes partagées dans `modConst`** : conventions du sujet, libellés, codes d'erreur, onglets des fichiers source, numéros de colonnes de chaque onglet (`TR_QTE`, `AT_FRAIS`, `PO_DELTA_EUR`). Une constante qui ne sert qu'à un module reste `Private` dans ce module | Pas de nombre magique, et un seul endroit où chercher. De simples `Const`, pas d'`Enum` : c'est plus long à écrire mais il n'y a rien à expliquer. |
 | Tableaux | Titres en ligne 1 (`LIG_TITRES`), données à partir de la ligne 2 (`LIG_DEBUT`), en feuille comme en mémoire | Le n° de ligne en mémoire = le n° de ligne dans l'onglet → les messages d'erreur donnent la bonne ligne. |
 | Dimensions | Jamais de taille écrite en dur : `DerLigne`, `DerColonne`, `UBound`, listes lues dans les données | Le nombre de séances, de trades, de sous-jacents, de portefeuilles et de chocs peut changer. |
 | Excel | Lire une feuille = 1 lecture vers un tableau ; écrire = 1 écriture depuis un tableau. Jamais de `Select` / `Activate` / `ActiveSheet` | Vitesse, et indépendance vis-à-vis de la feuille active. |
 | Contrôles | Une seule tournure : `Exiger condition, codeErreur, "message clair"` | On reconnaît un contrôle au premier coup d'œil, dans n'importe quel module. |
 | Erreurs | Les procédures de travail **lèvent** les erreurs ; **un seul** endroit les attrape : `LancerPipeline` (modPipeline) | Un seul gestionnaire à relire, à tester et à expliquer. |
 | Mise en forme | Outils natifs simples : `ColorIndex`, `Borders`, `NumberFormat`, mise en forme conditionnelle | La valeur du projet est dans sa construction, pas dans l'habillage. |
-| Commentaires | Une ligne courte avant chaque procédure, puis seulement là où le raisonnement le demande. Écrits vite, avec les abréviations du desk (`lg`, `col`, `ssj`, `pf`, `qte`), une flèche `->` plutôt qu'une phrase, pas de bandeau ni d'alignement. Sans accent | Même manière d'écrire que dans les fichiers de séance du cours. Sources 100 % ASCII : aucun problème d'encodage à l'import dans VBE. |
+| Commentaires | Une ligne courte avant chaque procédure, puis seulement là où le raisonnement le demande. Écrits vite, avec les abréviations du desk (`lg`, `col`, `ssj`, `pf`, `qte`), une flèche `->` ou un `+` plutôt qu'une phrase, pas de bandeau ni d'alignement. Sans accent. **En bout de ligne, le module d'où vient une procédure appelée** (`' modSeance`), une fois par procédure, sauf `Exiger` qui est partout | Même manière d'écrire que dans les fichiers de séance du cours. Avec 60 modules, savoir d'où vient un appel évite de chercher. Sources 100 % ASCII : aucun problème d'encodage à l'import dans VBE. |
 
 ---
 
@@ -53,25 +53,22 @@ Excel : ce sont les formules et les règles, on peut les tester sans classeur.
 
 ### 3.2 Rôle de chaque module
 
-72 modules standard, rangés en 11 familles. Dans une famille, les noms commencent pareil.
+60 modules standard, rangés en 11 familles. Dans une famille, les noms commencent pareil.
 
 | Famille | Module | Rôle | Touche aux feuilles ? |
 |---|---|---|---|
-| **Pilotage** | `modBoutons` | Les 5 macros des boutons, une ligne chacune. | non |
-| | `modPipeline` | `LancerPipeline` : déroule *marché → blotter → simu → rapport*, attrape les erreurs. | non |
-| | `modEtatExcel` | `PrepExcel` / `RemiseExcel` : coupe puis remet écran, événements, calcul. | non |
-| **Paramètres** | `modParam` | Lecture typée d'une plage `P_…`, mise à jour d'un statut `E_…`. | lit / écrit `shParam` |
-| | `modParamVerif` | `VerifParam` : tout est vérifié avant le moindre calcul. | lit `shParam` |
-| | `modParamChocs` | Les deux grilles de chocs, de longueur libre. | lit `shParam` |
-| | `modParamFichiers` | Chemin d'un fichier source (avec sélection à la main s'il est introuvable), dossier du rapport. | lit / écrit `shParam` |
-| **Marché** | `modMarcheImport` | Étape 1 : enchaîne lecture, assemblage, écriture de l'onglet Marche, bilan. | écrit `shMarche` |
-| | `modMarcheLecture` | Ouvre le fichier fourni, charge ses 3 onglets en mémoire, prépare les titres. | lit le fichier source |
-| | `modMarcheAssemblage` | Une ligne par séance : taux, spots, vols retrouvés par date et par ticker. | non |
-| | `modMarcheTrous` | Valeur manquante → report de la veille, noté dans la colonne Remarque. | non |
-| | `modMarcheRecup` | Relit l'onglet Marche pour le moteur, vérifie le calendrier. | lit `shMarche` |
+| **Constantes** | `modConst` | Toutes les constantes partagées : conventions, libellés, codes d'erreur, colonnes de chaque onglet. | non |
+| | `modMapping` | Les colonnes qui se calculent (spot et vol d'un sous-jacent, bloc d'un portefeuille). | non |
+| **Pilotage** | `modPipeline` | Les 5 macros affectées aux boutons et `LancerPipeline` : déroule *marché → blotter → simu → rapport*, attrape les erreurs. | non |
+| | `modExcel` | `PrepExcel` / `RemiseExcel` : coupe puis remet écran, événements, calcul. | non |
+| **Paramètres** | `modParametres` | Lecture typée d'une plage `P_…`, vérification avant tout calcul, mise à jour d'un statut `E_…`. | lit / écrit `shParam` |
+| | `modParametresChocs` | Les deux grilles de chocs, de longueur libre. | lit `shParam` |
+| | `modParametresFichiers` | Chemin d'un fichier source (avec sélection à la main s'il est introuvable), dossier du rapport. | lit / écrit `shParam` |
+| **Marché** | `modMarcheImport` | Étape 1 : ouvre le fichier fourni, charge ses 3 onglets, écrit l'onglet Marche, bilan. | lit le fichier, écrit `shMarche` |
+| | `modMarcheSeances` | Une ligne par séance : taux, spots, vols retrouvés par date ; valeur manquante → report de la veille. | non |
 | **Blotter et trades** | `modBlotterImport` | Étape 2 : fichier blotter → onglet Trades, bilan. | écrit `shTrades` |
 | | `modBlotterLecture` | Ouvre le fichier, vérifie les titres, range les colonnes. | lit le fichier source |
-| | `modTradesRecup` | Relit l'onglet Trades pour le moteur. | lit `shTrades` |
+| | `modDonnees` | Relit les onglets Marche et Trades pour le moteur, vérifie le calendrier. | lit `shMarche`, `shTrades` |
 | | `modTradesVerif` | Contrôles d'un trade : identité, puis chiffres. | non |
 | | `modControlePrix` | Contrôle du sujet : le pricer doit retrouver les prix d'exécution du blotter. | écrit 3 colonnes de contrôle |
 | **Pricing** | `modLoiNormale` | `N(x)` et `n(x)`. | **non — fonctions pures** |
@@ -107,16 +104,13 @@ Excel : ce sont les formules et les règles, on peut les tester sans classeur.
 | | `modSyntheseCumul` | Table du P&L cumulé par composante (source du graphique). | non |
 | | `modSyntheseCommentaire` | Les 5 lignes de commentaire, écrites à partir des chiffres. | non |
 | | `modPortefeuilles` | Onglet Portefeuilles : comparaison des clients. | écrit le rapport |
-| **Socle** | `modErreurs` | Codes d'erreur maison et `Exiger`. | non |
-| | `modConventions`, `modLibelles` | Conventions du sujet (ACT/365, bp, lignes de titres) ; libellés (stratégies, événements, statuts). | non |
-| | `modColMarche`, `modColTrades`, `modColAttrib`, `modColJournal`, `modColPosition` | Les colonnes de chaque onglet : un `Enum` (ou des constantes) par onglet. | non |
-| | `modPlages` | `DerLigne`, `DerColonne`, colonne d'un titre. | lit la feuille passée |
-| | `modTables` | Listes distinctes, lecture contrôlée d'un nombre ou d'une date dans un tableau, somme d'une colonne. | non |
-| | `modChemins`, `modClasseurs` | Chemin complet, existence d'un fichier ; classeur déjà ouvert, lecture d'un onglet source. | lit les fichiers source |
+| **Outils** | `modErreurs` | `Exiger` : le contrôle en une ligne. | non |
+| | `modOutils` | `DerLigne`, `DerColonne`, colonne d'un titre, listes, lecture contrôlée d'un nombre ou d'une date dans un tableau. | lit la feuille passée |
+| | `modFichiers` | Chemin complet, existence d'un fichier, classeur déjà ouvert, lecture d'un onglet source. | lit les fichiers source |
 | | `modFormat` | En-tête de tableau, ligne de total, vert / rouge, vidage d'une feuille. | met en forme |
 | | `modLogs`, `modMessages` | Feuille Logs ; messages à l'utilisateur et trace d'une erreur. | écrit `shLogs` |
 | **Tests** | `modTests` | `LancerTests` (Alt+F8) et les deux fonctions de vérification. | écrit dans `shLogs` |
-| | `modTestsBS`, `modTestsRegles` | Tests du pricer ; tests des règles du desk. | non |
+| | `modTestsBS`, `modTestsRegles` | Tests du pricer sur le cas d'école (spot 100, strike 100, 1 an, 5 %, 20 %) ; tests des règles du desk. | non |
 
 ### 3.3 Pourquoi ce découpage
 
@@ -253,12 +247,12 @@ ports, injection de dépendances, une classe par concept, objets de transfert, c
 
 | Besoin | Où intervenir |
 |---|---|
-| Ajouter une stratégie de couverture | `DoitRebalancer` (modRebalancement) + une constante `STRAT_…` (modLibelles) + le test dans `VerifStrat` (modParamVerif) + la liste déroulante de `P_Strat`. |
+| Ajouter une stratégie de couverture | `DoitRebalancer` (modRebalancement) + une constante `STRAT_…` (modConst) + le test dans `VerifStrat` (modParametres) + la liste déroulante de `P_Strat`. |
 | Un sous-jacent ou un portefeuille en plus | Rien : ils sont lus dans les fichiers. |
 | Plus ou moins de chocs dans les scénarios | Rien : allonger la ligne dans Paramètres. |
 | Changer l'apparence du rapport | Modifier `Template_Rapport.xltx` dans Excel. Seules les plages nommées `R_…` doivent rester. |
-| Une colonne en plus dans Position_Finale | Ajouter un membre à `Enum ColPos`, un titre dans `TitresPosition` (modSortiePosition), une ligne dans `LigneOption` (modPosition). |
-| Changer la convention de jours | `J_PAR_AN` (modConventions). |
+| Une colonne en plus dans Position_Finale | Ajouter une constante `PO_…` (modConst), un titre dans `TitresPosition` (modSortiePosition), une ligne dans `LigneOption` (modPosition). |
+| Changer la convention de jours | `J_PAR_AN` (modConst). |
 | Un nouveau paramètre | Une cellule + une plage nommée `P_…`, lue par `ParamNombre` / `ParamTexte` / `ParamDate`. |
 | Déplacer une cellule de la feuille Paramètres | Rien dans le code : il ne connaît que les noms `P_…` et `E_…`. |
 
@@ -293,16 +287,21 @@ globale peut être modifiée de partout. D'où trois garde-fous : elles sont tou
 Chaque grecque a sa formule et son unité ; on ouvre `modVega` pour le vega, rien d'autre à lire.
 `modBS` garde ce qui est commun : `d1`, `d2`, le prix ; la loi normale est dans `modLoiNormale`.
 
-**72 modules, ce n'est pas trop ?**
-Chaque module tient sur un écran et porte un seul sujet : quand on cherche « le report des valeurs
-manquantes », on ouvre `modMarcheTrous` et il n'y a que ça. Les familles (`modMarche…`,
-`modSortie…`, `modCol…`) gardent la liste lisible. Le prix à payer : plus de procédures `Public`,
-d'où `Option Private Module`, et il faut suivre les appels d'un module à l'autre (Maj+F2 dans VBE).
+**60 modules, ce n'est pas trop ?**
+Chaque module tient sur un écran et porte un seul sujet : quand on cherche « le règlement des
+échéances », on ouvre `modInventaireEcheances` et il n'y a que ça. Les familles (`modMarche…`,
+`modSortie…`, `modInventaire…`) gardent la liste lisible. Le prix à payer : il faut suivre les
+appels d'un module à l'autre. D'où le commentaire en bout de ligne qui dit de quel module vient la
+procédure appelée (et Maj+F2 dans VBE pour y aller).
 
-**À quoi sert `Option Private Module` ?**
-Les `Public` du module restent utilisables par tout le projet, mais ne sont plus proposés ni dans
-Alt+F8 ni dans les cellules. Seuls `modBoutons`, `modTests` et les modules du pricer ne l'ont pas :
-ce sont les seuls points d'entrée voulus pour l'utilisateur.
+**Pourquoi des `Const` pour les colonnes et pas un `Enum` ?**
+Un `Enum` numérote tout seul, mais c'est une notion de plus à expliquer. `Public Const TR_QTE As
+Long = 11` se lit sans rien savoir. Si on insère une colonne, on renumérote la fin du bloc à la main.
+
+**Où sont les macros des boutons ?**
+Dans `modPipeline`, en haut : cinq procédures d'une ligne (`BtnImporterMarche`…) qui appellent
+toutes `LancerPipeline` avec la première et la dernière étape à dérouler. Les boutons eux-mêmes sont
+ceux créés à la main sur la feuille Paramètres.
 
 **Pourquoi `Exiger` plutôt que des `If … Then Err.Raise` ?**
 Même effet, une ligne au lieu de trois, et surtout une seule façon d'écrire un contrôle dans tout

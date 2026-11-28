@@ -1,16 +1,8 @@
 Attribute VB_Name = "modSyntheseCumul"
 Option Explicit
-Option Private Module
 
-' col de la table du PnL cumule (source du graphique)
-' la date, les 6 composantes options (col = CU_DATE + composante), puis les 3 lg du book
-Public Const CU_DATE As Long = 1
-Public Const CU_COUVERTURE As Long = 8
-Public Const CU_FRAIS As Long = 9
-Public Const CU_PORTAGE As Long = 10
-
-' PnL cumule par composante -> les 9 lg additives du sujet, jour apres jour
-' memes num de lg que attrib (titres en 1, puis 1 lg par seance)
+' PnL cumule par composante -> les 9 lg additives du sujet jour apres jour
+' memes num de lg que attrib (titres en 1 puis 1 lg par seance)
 Public Sub CumulerPnL(ByRef attrib As Variant, ByRef cumul() As Variant)
     Dim colonnes As Variant, colAttrib As Long, c As Long, lig As Long, derLig As Long
 

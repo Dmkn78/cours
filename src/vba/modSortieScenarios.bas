@@ -1,8 +1,7 @@
 Attribute VB_Name = "modSortieScenarios"
 Option Explicit
-Option Private Module
 
-' les matrices les unes sous les autres, le book d'abord puis chaque ssj
+' les matrices les unes sous les autres -> le book d'abord puis chaque ssj
 ' 1 bloc = 1 lg de titre + 1 lg de chocs de vol + 1 lg par choc de spot + 1 lg vide
 Public Sub EcrireScenarios(ByRef pnl() As Double, ByRef chocsSpot As Variant, ByRef chocsVol As Variant, _
     ByRef ssj() As String, ByVal nbSsj As Long)
@@ -30,7 +29,7 @@ Public Sub EcrireScenarios(ByRef pnl() As Double, ByRef chocsSpot As Variant, By
     shScenarios.Cells(1, 1).Resize(1, nbVol + 1).EntireColumn.ColumnWidth = 14
 End Sub
 
-' titre de col d'un choc de vol -> "+5 pts", "-10 pts", "0 pts"
+' titre de col d'un choc de vol -> "+5 pts" ou "-10 pts" ou "0 pts"
 Private Function LibelleChocVol(ByVal chocVolPts As Double) As String
     LibelleChocVol = CStr(chocVolPts) & " pts"
     If chocVolPts > 0 Then
@@ -38,7 +37,7 @@ Private Function LibelleChocVol(ByVal chocVolPts As Double) As String
     End If
 End Function
 
-' 1 matrice dans le tableau de la feuille -> chocs de vol en haut, chocs de spot a gauche
+' 1 matrice dans le tableau de la feuille -> chocs de vol en haut + chocs de spot a gauche
 Private Sub RemplirMatrice(ByRef feuille() As Variant, ByVal haut As Long, ByRef pnl() As Double, ByVal k As Long, _
     ByRef chocsSpot As Variant, ByRef chocsVol As Variant)
     Dim i As Long, j As Long
@@ -55,13 +54,13 @@ Private Sub RemplirMatrice(ByRef feuille() As Variant, ByVal haut As Long, ByRef
     Next i
 End Sub
 
-' titre en gras, en-tete, formats, vert / rouge
+' titre en gras + en-tete + formats + vert / rouge
 Private Sub FormatMatrice(ByVal haut As Long, ByVal nbSpot As Long, ByVal nbVol As Long)
     With shScenarios
         .Cells(haut, 1).Font.Bold = True
-        EnteteTableau .Cells(haut + 1, 1).Resize(1, nbVol + 1)
+        EnteteTableau .Cells(haut + 1, 1).Resize(1, nbVol + 1) ' modFormat
         .Cells(haut + 2, 1).Resize(nbSpot, 1).NumberFormat = "+0.0%;-0.0%;0%"
         .Cells(haut + 2, 2).Resize(nbSpot, nbVol).NumberFormat = "#,##0"
-        CouleurGainPerte .Cells(haut + 2, 2).Resize(nbSpot, nbVol)
+        CouleurGainPerte .Cells(haut + 2, 2).Resize(nbSpot, nbVol) ' modFormat
     End With
 End Sub

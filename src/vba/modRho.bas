@@ -6,11 +6,11 @@ Public Function BS_Rho(ByVal spot As Double, ByVal strike As Double, ByVal matur
     ByVal taux As Double, ByVal vol As Double, ByVal typeOption As String) As Double
     Dim signe As Long, d2 As Double
 
-    signe = SigneOption(typeOption)
-    VerifEntreesBS spot, strike, maturite, vol
+    signe = SigneOption(typeOption) ' modBS
+    VerifEntreesBS spot, strike, maturite, vol ' modBS
     If maturite = 0 Then
         Exit Function
     End If
-    d2 = BS_d2(spot, strike, maturite, taux, vol)
-    BS_Rho = signe * strike * maturite * Exp(-taux * maturite) * LoiN(signe * d2) / PTS_PAR_UNITE
+    d2 = BS_d2(spot, strike, maturite, taux, vol) ' modBS
+    BS_Rho = signe * strike * maturite * Exp(-taux * maturite) * LoiN(signe * d2) / PTS_PAR_UNITE ' modLoiNormale
 End Function

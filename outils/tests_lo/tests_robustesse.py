@@ -74,7 +74,7 @@ def dernier_log(p):
 def bouton(p, macro):
     """lance une macro de bouton, comme l'utilisateur. Une erreur VBA ne remonte pas jusqu'a Python :
     on la lit la ou le classeur l'ecrit, dans la feuille Logs. Renvoie (message du bilan, None) ou (None, erreur)"""
-    p.appeler("modBoutons." + macro)
+    p.appeler("modPipeline." + macro)
     log = dernier_log(p)
     if log[1] == "ERREUR":
         return None, log[3]
@@ -117,7 +117,7 @@ End Function
 t0 = time.time()
 p, d = ouvrir("t01")
 try:
-    r, e = p.appeler("modBoutons.BtnToutExecuter")
+    r, e = p.appeler("modPipeline.BtnToutExecuter")
     b = bilan_simu(p)
     ref = reference()
     noter("T01a Tout executer (bouton), periode entiere, Quotidienne : valeur finale = replique Python",
@@ -148,7 +148,7 @@ try:
           sum(1 for l in tr[1:] if l[20] == "OK") == 184)
 
     # ------------------------------------------------------------ T10 relance : 2e passage identique
-    r, e = p.appeler("modBoutons.BtnToutExecuter")
+    r, e = p.appeler("modPipeline.BtnToutExecuter")
     b2 = bilan_simu(p)
     logs = p.valeurs("shLogs")
     noter("T10 Relancer Tout executer une 2e fois : memes resultats, pas de lignes en double, logs conserves",
@@ -190,7 +190,7 @@ for strat, seuil in (("Hebdomadaire", 50000), ("Bande de delta", 50000)):
 p, d = ouvrir("t03")
 try:
     regler(p, **JANV)
-    r, e = p.appeler("modBoutons.BtnToutExecuter")
+    r, e = p.appeler("modPipeline.BtnToutExecuter")
     base = bilan_simu(p)
     ref = reference(fin=JANV["P_DateFin"])
     noter("T07a Periode raccourcie (02/01 au 30/01/2026) : le nb de seances et les resultats suivent",
@@ -200,7 +200,7 @@ try:
                 "shJournal": "Evts", "shAttrib": "PnL explique", "shPosition": "Stock final", "shScenarios": "Stress", "shNotice": "Lisez-moi"}
     for code, nom in nouveaux.items():
         p.feuille(code).Name = nom
-    r, e = p.appeler("modBoutons.BtnToutExecuter")
+    r, e = p.appeler("modPipeline.BtnToutExecuter")
     b = bilan_simu(p)
     noter("T03 Tous les onglets renommes puis Tout executer", f"memes resultats : {base['valeur']:.2f}, {base['nb_evts']} evenements",
           f"{b['valeur']:.2f}, {b['nb_evts']} evenements ; onglets = {list(p.doc.Sheets.ElementNames)}", b == base)
@@ -208,7 +208,7 @@ try:
     for i, nom in enumerate(reversed(noms)):
         p.doc.Sheets.moveByName(nom, i)
     p.doc.CurrentController.setActiveSheet(p.feuille("shJournal"))
-    r, e = p.appeler("modBoutons.BtnToutExecuter")
+    r, e = p.appeler("modPipeline.BtnToutExecuter")
     b = bilan_simu(p)
     noter("T04 + T11 Ordre des onglets inverse et feuille active = Journal, puis Tout executer", f"memes resultats : {base['valeur']:.2f}",
           f"{b['valeur']:.2f} ; ordre = {list(p.doc.Sheets.ElementNames)[:3]}...", b == base and list(p.doc.Sheets.ElementNames) == list(reversed(noms)))
@@ -400,7 +400,7 @@ try:
 
     def cas(nom, casser, reparer, attendu):
         casser()
-        p.appeler("modBoutons.BtnLancerSimu")
+        p.appeler("modPipeline.BtnLancerSimu")
         log = dernier_log(p)
         etat, _ = p.appeler("ZDiag.EtatExcel")
         vide = len(p.valeurs("shAttrib")) <= 1
@@ -427,7 +427,7 @@ try:
     id3 = ft.getCellByPosition(0, 3).getString()
     cas("T09i Donnee invalide : deux trades avec le meme ID", lambda: ft.getCellByPosition(0, 3).setString("T001"),
         lambda: ft.getCellByPosition(0, 3).setString(id3), "ID en double")
-    r, e = p.appeler("modBoutons.BtnLancerSimu")
+    r, e = p.appeler("modPipeline.BtnLancerSimu")
     b = bilan_simu(p)
     noter("T12 Apres ces erreurs, une fois les donnees reparees, la simu repart normalement",
           "INFO LancerSimu, 0 jour en ecart", f"{dernier_log(p)[1]} {dernier_log(p)[2]}, {b['ecarts']} jour en ecart, valeur {b['valeur']:.2f}",

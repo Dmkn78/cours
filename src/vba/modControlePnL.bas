@@ -1,6 +1,5 @@
 Attribute VB_Name = "modControlePnL"
 Option Explicit
-Option Private Module
 
 ' lg d'attribution du jour + controle du sujet
 ' options + couverture - frais + portage doit valoir la variation de valeur du book
@@ -12,7 +11,7 @@ Public Sub NoterJourAttrib(ByVal lig As Long, ByRef pnlJour() As Double, ByVal p
     total = pnlJour(BOOK_TOTAL, CP_OPTIONS) + pnlCouv - frais + portage
     variation = valeurBook - valeurPrec
 
-    g_attrib(n, AT_DATE) = JourSeance(lig)
+    g_attrib(n, AT_DATE) = JourSeance(lig) ' modSeance
     g_attrib(n, AT_COUVERTURE) = pnlCouv
     g_attrib(n, AT_FRAIS) = -frais
     g_attrib(n, AT_PORTAGE) = portage
@@ -24,12 +23,12 @@ Public Sub NoterJourAttrib(ByVal lig As Long, ByRef pnlJour() As Double, ByVal p
     For c = CP_DELTA To CP_OPTIONS
         g_attrib(n, AT_DATE + c) = pnlJour(BOOK_TOTAL, c)
         For p = 1 To g_nbPf
-            g_attrib(n, ColAttribPf(p, c)) = pnlJour(p, c)
+            g_attrib(n, ColAttribPf(p, c)) = pnlJour(p, c) ' modMapping
         Next p
     Next c
 End Sub
 
-' OK ou ECART selon la tolerance, et on compte les jours en ecart
+' OK ou ECART selon la tolerance + on compte les jours en ecart
 Private Function StatutControle(ByVal ecart As Double) As String
     If Abs(ecart) > g_tolPnL Then
         StatutControle = STATUT_ECART

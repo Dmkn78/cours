@@ -1,10 +1,7 @@
 Attribute VB_Name = "modSyntheseCommentaire"
 Option Explicit
-Option Private Module
 
-Public Const NB_LIG_COMMENTAIRE As Long = 5 ' le sujet demande 5 lg de commentaire
-
-' les 5 lg de commentaire, ecrites a partir des chiffres de la simu
+' les 5 lg de commentaire ecrites a partir des chiffres de la simu
 Public Function CommentaireSynthese(ByRef attrib As Variant, ByRef cumul() As Variant, _
     ByRef pos As Variant, ByVal ligTotal As Long) As Variant
     Dim lignes(1 To NB_LIG_COMMENTAIRE, 1 To 1) As Variant
@@ -14,7 +11,7 @@ Public Function CommentaireSynthese(ByRef attrib As Variant, ByRef cumul() As Va
     der = UBound(cumul, 1) ' derniere lg de cumul = cumul sur toute la periode
     nbJours = der - LIG_TITRES
     lignes(1, 1) = "PnL du book sur " & nbJours & " seances : " & Format(SommeColonne(attrib, AT_VARIATION), F_EUR) & _
-        " EUR, strategie " & ParamTexte("P_Strat") & "."
+        " EUR, strategie " & ParamTexte("P_Strat") & "." ' modOutils + modParametres
     lignes(2, 1) = "Options : gamma " & Format(cumul(der, CU_DATE + CP_GAMMA), F_EUR) & " EUR, theta " & _
         Format(cumul(der, CU_DATE + CP_THETA), F_EUR) & " EUR, vega " & Format(cumul(der, CU_DATE + CP_VEGA), F_EUR) & _
         " EUR (" & LectureGammaTheta(cumul(der, CU_DATE + CP_GAMMA), cumul(der, CU_DATE + CP_THETA)) & ")."

@@ -1,8 +1,7 @@
 Attribute VB_Name = "modPosition"
 Option Explicit
-Option Private Module
 
-' options encore en stock a la date finale, 1 lg par trade d'ouverture
+' options encore en stock a la date finale -> 1 lg par trade d'ouverture
 ' rangees par pf puis par ssj. renvoie le nb de lg
 Public Function TablePosition(ByRef pos() As Variant) As Long
     Dim p As Long, k As Long, nbLignes As Long
@@ -28,7 +27,7 @@ Private Sub AjouterGroupe(ByRef pos() As Variant, ByRef nbLignes As Long, ByVal 
     Next t
 End Sub
 
-' caracteristiques, marche, valeur et grecques unitaires
+' caracteristiques + marche + valeur + grecques unitaires
 Private Sub LigneOption(ByRef pos() As Variant, ByVal n As Long, ByVal t As Long)
     Dim k As Long
 
@@ -39,10 +38,10 @@ Private Sub LigneOption(ByRef pos() As Variant, ByVal n As Long, ByVal t As Long
     pos(n, PO_TYPE) = g_trades(t, TR_TYPE)
     pos(n, PO_STRIKE) = g_trades(t, TR_STRIKE)
     pos(n, PO_ECHEANCE) = g_trades(t, TR_ECHEANCE)
-    pos(n, PO_MAT_JOURS) = DateDiff("d", JourSeance(g_ligFin), g_trades(t, TR_ECHEANCE))
+    pos(n, PO_MAT_JOURS) = DateDiff("d", JourSeance(g_ligFin), g_trades(t, TR_ECHEANCE)) ' modSeance
     pos(n, PO_QTE) = g_qteRest(t)
-    pos(n, PO_SPOT) = SpotSeance(g_ligFin, k)
-    pos(n, PO_VOL) = VolSeance(g_ligFin, k)
+    pos(n, PO_SPOT) = SpotSeance(g_ligFin, k) ' modSeance
+    pos(n, PO_VOL) = VolSeance(g_ligFin, k) ' modSeance
     pos(n, PO_TAUX) = g_marche(g_ligFin, MA_TAUX)
     pos(n, PO_PRIX) = g_prixPrec(t)
     pos(n, PO_VALEUR) = g_qteRest(t) * g_prixPrec(t)
@@ -58,7 +57,7 @@ Private Sub GrecquesEUR(ByRef pos() As Variant, ByVal n As Long, ByVal t As Long
     Dim qte As Double, spotFin As Double
 
     qte = g_qteRest(t)
-    spotFin = SpotSeance(g_ligFin, g_ssjTrade(t))
+    spotFin = SpotSeance(g_ligFin, g_ssjTrade(t)) ' modSeance
     pos(n, PO_DELTA_EUR) = qte * g_grecPrec(t, CP_DELTA) * spotFin
     pos(n, PO_GAMMA_EUR) = qte * g_grecPrec(t, CP_GAMMA) * spotFin * spotFin / PTS_PAR_UNITE ' variation du delta EUR pour 1 % de spot
     pos(n, PO_VEGA_EUR) = qte * g_grecPrec(t, CP_VEGA)
@@ -72,6 +71,6 @@ Public Sub SpotsFinaux(ByRef spotFin() As Double)
 
     ReDim spotFin(1 To g_nbSsj)
     For k = 1 To g_nbSsj
-        spotFin(k) = SpotSeance(g_ligFin, k)
+        spotFin(k) = SpotSeance(g_ligFin, k) ' modSeance
     Next k
 End Sub

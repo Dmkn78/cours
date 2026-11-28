@@ -1,20 +1,19 @@
 Attribute VB_Name = "modBlotterImport"
 Option Explicit
-Option Private Module
 
-' etape 2 -> fichier blotter vers onglet Trades, renvoie le bilan en 1 phrase
+' etape 2 -> fichier blotter vers onglet Trades. renvoie le bilan en 1 phrase
 Public Function ImporterBlotter() As String
     Dim brut As Variant, trades() As Variant
     Dim nbEcarts As Long, bilan As String
 
-    brut = LireFichierBlotter()
-    RangerBlotter brut, trades
+    brut = LireFichierBlotter() ' modBlotterLecture
+    RangerBlotter brut, trades ' modBlotterLecture
     EcrireTrades trades
-    nbEcarts = VerifPrixBlotter()
+    nbEcarts = VerifPrixBlotter() ' modControlePrix
 
     bilan = (UBound(trades, 1) - LIG_TITRES) & " trades, " & nbEcarts & " ecart(s) de prix au-dela de la tolerance"
-    NoterLog NIV_INFO, "ImporterBlotter", bilan
-    MajStatut "E_Blotter", bilan
+    NoterLog NIV_INFO, "ImporterBlotter", bilan ' modLogs
+    MajStatut "E_Blotter", bilan ' modParametres
     ImporterBlotter = "Blotter : " & bilan
 End Function
 
@@ -23,10 +22,10 @@ Private Sub EcrireTrades(ByRef trades() As Variant)
     Dim nbLig As Long
 
     nbLig = UBound(trades, 1)
-    ViderFeuille shTrades
+    ViderFeuille shTrades ' modFormat
     With shTrades
         .Cells(LIG_TITRES, TR_ID).Resize(nbLig, TR_PRIME).Value = trades
-        EnteteTableau .Cells(LIG_TITRES, TR_ID).Resize(1, TR_PRIME)
+        EnteteTableau .Cells(LIG_TITRES, TR_ID).Resize(1, TR_PRIME) ' modFormat
         .Columns(TR_DATE).NumberFormat = "dd/mm/yyyy"
         .Columns(TR_ECHEANCE).NumberFormat = "dd/mm/yyyy"
         .Columns(TR_MONEYNESS).NumberFormat = "0.000"
