@@ -1,7 +1,7 @@
 # Journal des modifications
 
 Point de départ : `VBQ_23-11-2026_scenarios.xlsm` (22 modules standard, ~2 900 lignes).
-Point d'arrivée : `livrable/VBQ_Book_Options.xlsm` (32 petits modules standard, ~2 800 lignes commentaires
+Point d'arrivée : `livrable/VBQ_Book_Options.xlsm` (72 petits modules standard, ~2 900 lignes commentaires
 compris) + `Template_Rapport.xltx`.
 
 **Ce qui n'a pas changé : les résultats.** La logique financière d'origine était juste. Elle a été
@@ -233,6 +233,43 @@ Blotter ») maintenant alimentées par les macros, notes de cellule mises à jou
 - **Alternatives** — Tout passer en paramètre (signatures de dix arguments), ou un module de classe
   (hors de portée raisonnable). Garder un seul gros module : c'est ce qui a été refusé.
 - **Vérification** — Mêmes chiffres au centime, 39 tests sur 39 après le redécoupage.
+
+## 19. Troisième passage : un sujet par module, feuille Paramètres refaite
+
+- **Problème** — 32 modules, c'était encore trop peu : `modImportMarche` (190 lignes) mélangeait
+  la lecture du fichier, l'assemblage des séances, le report des valeurs manquantes et l'écriture ;
+  `modSortiePosition` (215 lignes) faisait tout l'onglet ; `modOutils` et `modConfig` étaient des
+  fourre-tout. Et la feuille Paramètres était une simple liste de cellules, sans repère visuel.
+- **Après, côté code** —
+  - **72 modules, un sujet chacun** (36 lignes en moyenne). Aucune ligne de calcul n'a changé : les
+    183 procédures ont été déplacées telles quelles, avec leur commentaire.
+  - Noms en `mod` + sujet + précision, pour que les familles se suivent dans VBE : `modMarche…`
+    (Import, Lecture, Assemblage, Trous, Recup), `modBlotter…`, `modTrades…`, `modInventaire…`
+    (Echeances, Trades, Reval), `modSortie…`, `modSynthese…`, `modParam…`, `modCol…` (un module de
+    colonnes par onglet), `modTests…`.
+  - `modConfig` → `modConventions`, `modLibelles`, `modErreurs` (codes + `Exiger`). `modOutils` →
+    `modPlages`, `modTables`. `modRegles` → `modRebalancement`, `modFraisPortage`. `modBoutons` ne
+    garde que les 5 macros ; le pipeline et l'état d'Excel ont chacun leur module.
+  - Plus aucun commentaire de description en tête de module : ce qu'ils disaient d'utile est passé
+    dans le commentaire de la procédure concernée (ordre d'une journée au-dessus de `JouerPeriode`).
+  - **Visibilité revue procédure par procédure** : `Public` seulement si un autre module s'en sert
+    (125 `Public`, 58 `Private`). **`Option Private Module`** en tête de 64 modules sur 72 : Alt+F8
+    ne montre que les 5 boutons et `LancerTests`.
+  - Un seul ajout fonctionnel : le statut `E_Rapport` (nom du dernier rapport créé).
+- **Après, côté feuille Paramètres** — Un bandeau de titre, cinq sections (Simulation, Contrôles,
+  Scénarios, Fichiers, Traitements), les cellules à saisir en jaune avec l'unité ou l'aide en gris
+  à côté, et pour chaque étape : son libellé, son bouton, puis la date et le bilan de son dernier
+  passage. Formats lisibles (dates `jj/mm/aaaa`, chocs signés). Quadrillage masqué.
+- **Pourquoi ça ne casse rien** — Le code ne connaît que les plages nommées `P_…` et `E_…` : toutes
+  les cellules ont changé de place, pas une ligne de VBA n'a été touchée pour ça. C'est exactement
+  le cas « l'enseignant déplace les cellules ».
+- **Le compromis à connaître** — Plus de modules = plus de procédures `Public` et des appels à
+  suivre d'un module à l'autre. `Option Private Module` et les noms de famille sont là pour ça.
+- **Comment ça a été fait** — Toujours sans Excel : le redécoupage par un script jetable qui
+  déplace les procédures, la feuille par l'outil `construire_classeur.py` (hors projet). Les
+  boutons ont été déplacés par script : **leur position et leur macro sont à vérifier dans Excel**.
+- **Vérification** — Compilation des 72 modules et 39 tests sur 39 sous LibreOffice, mêmes chiffres
+  au centime. Apparence de la feuille : vue par un rendu LibreOffice uniquement.
 
 ---
 

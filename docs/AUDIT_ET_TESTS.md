@@ -28,15 +28,15 @@ Mesures faites par un script sur les sources (`src/vba`), avant = classeur d'ori
 | Variables objets et blocs `With` | partiel | oui | `With shMarche … End With` pour chaque écriture mise en forme. |
 | Dimensionnement dynamique | partiel (5 ssj, 6 pf, grilles 7 × 5, plages `"S:U"`, `"A1:W1"` en dur) | **oui** | `DerLigne`, `DerColonne`, `Resize`, `UBound` ; listes lues dans les données. |
 | Tableaux en mémoire | lecture oui, écriture ligne par ligne | **lecture et écriture en bloc** | 1 lecture par feuille d'entrée, 1 écriture par feuille de résultats. |
-| Accès répétés aux cellules | dans la boucle des séances | **hors des boucles de calcul** | Restent cellule par cellule : une ligne de log, les 3 statuts, la lecture des quelques chocs. |
+| Accès répétés aux cellules | dans la boucle des séances | **hors des boucles de calcul** | Restent cellule par cellule : une ligne de log, les 4 statuts, la lecture des quelques chocs. |
 | Gestion des erreurs | 5 gestionnaires différents, certains points d'entrée sans gestionnaire | **1 gestionnaire** (`LancerPipeline`) + 3 nettoyages locaux qui relancent | Voir `DOC_TECHNIQUE.md` §6. |
 | `On Error Resume Next` | 9 | **1** | `FichierExiste`, justifié en commentaire, refermé par `On Error GoTo 0`. |
 | Restauration d'Excel après erreur | aucun réglage coupé ni restauré | `PrepExcel` / `RemiseExcel` | Écran, événements, calcul, alertes, barre d'état. Appelé aussi en cas d'erreur, avant le message. |
 | `ByVal` / `ByRef` | explicite partout | explicite partout (403 paramètres) | `ByRef` = tableaux et valeurs de sortie ; `ByVal` = tout le reste. |
-| Portée des variables | 0 variable publique | **28 variables `Public`, toutes dans `modBook`** | Choix assumé pour découper le moteur en six modules : l'état du book (`g_…`) est partagé par eux seuls, remis à zéro par `InitBook`. Partout ailleurs : variables locales, 2 `Private m_…`. |
-| Constantes | oui, mais nombres magiques dans le code (`"B:N,P:BF"`, `35`, `14`…) | regroupées dans `modConfig`, colonnes en `Enum` | Restent en clair : quelques largeurs de colonnes et les colonnes du petit bloc récapitulatif. |
+| Portée des variables | 0 variable publique | **28 variables `Public`, toutes dans `modBook`** | Choix assumé pour découper le moteur en plusieurs modules : l'état du book (`g_…`) est partagé par eux seuls, remis à zéro par `InitBook`. Partout ailleurs : variables locales, 2 `Private m_…`. |
+| Constantes | oui, mais nombres magiques dans le code (`"B:N,P:BF"`, `35`, `14`…) | dans `modConventions`, `modLibelles`, `modErreurs` ; colonnes en `Enum` (`modCol…`, un module par onglet) | Restent en clair : quelques largeurs de colonnes et les colonnes du petit bloc récapitulatif. |
 | Nommage | préfixes `Mod` / `mod`, suffixe `VBQ` partiel, `j_P_an` | une convention (voir `DOC_TECHNIQUE.md` §2) | |
-| Longueur des procédures | max 112 lignes | **max 39 lignes** | 183 procédures, 11 lignes en moyenne ; aucun module au-dessus de 220 lignes. |
+| Longueur des procédures | max 112 lignes | **max 40 lignes** | 183 procédures, 11 lignes en moyenne (la plus longue : 40) ; 72 modules, 36 lignes en moyenne, le plus long (`modMoteur`) en fait 116. |
 | Imbrications | max 5 niveaux | **max 3** | |
 | Répétitions | titres de tableaux, formats, gestionnaires dupliqués | briques communes (`EnteteTableau`, `NombreTable`, `Exiger`, pipeline) | |
 | Commentaire avant chaque procédure | 21 sur 117 | **toutes** | |
@@ -69,7 +69,7 @@ adaptations**, listées dans `pilote_lo.py` ; le classeur livré n'est pas modif
 
 ### 2.2 Résultats
 
-**39 tests OK sur 39**, sur le classeur livré (dernière exécution : 14 minutes, LibreOffice 24.2, après le redécoupage en 32 modules).
+**39 tests OK sur 39**, sur le classeur livré (dernière exécution : 15 minutes, LibreOffice 24.2, après le redécoupage en 72 modules et la refonte de la feuille Paramètres).
 La colonne *Obtenu* est la sortie brute du banc de test.
 
 | Test | Attendu | Obtenu | Verdict |
@@ -147,7 +147,9 @@ La colonne *Obtenu* est la sortie brute du banc de test.
 | Non vérifié | Pourquoi | Risque |
 |---|---|---|
 | **Ouverture du classeur dans Excel** : chargement du projet VBA écrit sans Excel, compilation | Pas d'Excel. Le projet a été relu sans erreur par trois lecteurs indépendants (olefile, oletools, LibreOffice) | **Le point le plus important à contrôler.** Plan B au §4. |
-| Les 5 boutons de la feuille Paramètres | Les macros ont été appelées par leur nom, pas par un clic | Faible : seul le nom de macro a changé dans le fichier. |
+| Les 5 boutons de la feuille Paramètres | Les macros ont été appelées par leur nom, pas par un clic. Les boutons ont été **déplacés et renommés par script** avec la nouvelle mise en page (ancre dans la feuille, dans le dessin et dans le VML) | Moyen : à l'ouverture, vérifier que chaque bouton est bien dans sa ligne et lance la bonne macro (clic droit → Affecter une macro). |
+| **Apparence de la feuille Paramètres** (bandeau, sections, cellules jaunes, statuts à droite des boutons) | Feuille reconstruite par script, vue seulement par un rendu LibreOffice | Esthétique : couleurs, largeurs et hauteurs à ajuster dans Excel si besoin. Le code n'en dépend pas (plages nommées). |
+| `Option Private Module` | Accepté par LibreOffice, mais c'est Excel qui décide de ce qui apparaît dans Alt+F8 | Très faible : instruction standard. Attendu dans Alt+F8 : les 5 `Btn…` et `LancerTests`, rien d'autre. |
 | Mise en forme conditionnelle des scénarios | `FormatConditions` absent de LibreOffice | Faible : API standard. |
 | `Workbooks.Add(Template:=…)` et format réel `.xlsx` du rapport | Non implémentés par LibreOffice (qui écrit ici un fichier au format Excel 97) | Faible : appels standards. Le **contenu** du rapport est vérifié. |
 | `End(xlUp)` / `End(xlToLeft)` | Émulation LibreOffice non fiable | Très faible : idiome Excel le plus courant. |
@@ -169,14 +171,16 @@ La colonne *Obtenu* est la sortie brute du banc de test.
    reportées), 184 trades (0 écart de prix), 125 séances simulées, **book final 178 357,39 €**,
    0 jour en écart, rapport `Rapport_Book_20260630.xlsx`.
 3. **Ouvrir le rapport** : six onglets, pas de macro, vert / rouge dans Scenarios, graphique empilé
-   dans Synthese.
+   dans Synthese. Sur la feuille Paramètres, les 4 statuts à droite des boutons sont remplis.
+   *Alt+F8* ne doit proposer que les 5 macros `Btn…` et `LancerTests`.
 4. **Macro `LancerTests`** (*Alt+F8*) : « Tests OK ».
 5. Rejouer deux ou trois tests du §2 à la main (renommer un onglet, mettre du texte dans un spot).
 6. Ajuster l'apparence du template et de la Notice si besoin, puis **enregistrer** le classeur avec
    ses résultats.
 
 **Plan B si Excel refuse le projet VBA à l'ouverture** (message de réparation) : laisser Excel
-réparer, enregistrer en `.xlsm`, puis dans l'éditeur VBA importer les 14 fichiers `src/vba/mod*.bas`
+réparer, enregistrer en `.xlsm`, puis dans l'éditeur VBA importer les 72 fichiers `src/vba/mod*.bas`
+(on peut les sélectionner tous d'un coup en les glissant de l'explorateur Windows vers la fenêtre de projet)
 (*Fichier → Importer un fichier*) et renommer les feuilles dans la fenêtre Propriétés (`(Name)`) :
 `shNotice`, `shParam`, `shMarche`, `shTrades`, `shJournal`, `shAttrib`, `shPosition`,
 `shScenarios`, `shLogs`. Réaffecter les 5 boutons aux macros `Btn…`.

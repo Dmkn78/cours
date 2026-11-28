@@ -7,7 +7,7 @@ Il rejoue jour par jour un book d'options européennes (portefeuilles clients, s
 Avant de commencer | Mettre dans le même dossier que le classeur : donnees_marche_delta_hedging.xlsx, blotter_commun.xlsx et Template_Rapport.xltx. Activer les macros à l'ouverture.
 Le plus simple | Onglet Paramètres, bouton « Tout exécuter » : import du marché, import du blotter, simulation, rapport. Un seul message à la fin résume chaque étape.
 Pas à pas | Boutons 1 à 4, dans l'ordre. « Générer le rapport » relance toujours la simulation : le rapport correspond donc forcément aux paramètres affichés.
-Changer un paramètre | Modifier la cellule colorée, puis relancer la simulation (bouton 3) ou le rapport (bouton 4). Inutile de réimporter les fichiers.
+Changer un paramètre | Modifier la cellule jaune, puis relancer la simulation (bouton 3) ou le rapport (bouton 4). Inutile de réimporter les fichiers.
 Fichier introuvable | La macro propose de le sélectionner à la main et mémorise le chemin choisi.
 
 ## 3. Données à renseigner (onglet Paramètres)
@@ -20,7 +20,7 @@ Chocs de spot et de vol | Grilles de la matrice de scénarios. On peut ajouter o
 Fichiers | Le nom seul si le fichier est dans le dossier du classeur, sinon le chemin complet.
 
 ## 4. Rôle des feuilles
-Paramètres | Saisie, boutons, statut de la dernière exécution de chaque étape.
+Paramètres | Saisie (cellules jaunes), boutons, et à droite de chaque bouton la date et le bilan de son dernier passage.
 Marche | Données importées : une ligne par séance (taux, spot et vol de chaque sous-jacent). La colonne Remarque signale les valeurs reportées de la veille.
 Trades | Blotter importé, plus 3 colonnes de contrôle : prix recalculé, écart, OK ou ECART.
 Journal | Tous les événements de la période avec leur montant cash : ouvertures, débouclages, échéances, ajustements de couverture.
@@ -31,7 +31,7 @@ Logs | Historique des exécutions : une ligne par étape, alerte ou erreur. On p
 Rapport_Book_AAAAMMJJ.xlsx | Créé dans le dossier du classeur (ou celui indiqué) : Synthese, Attribution_PnL, Scenarios, Position_Finale, Journal, Portefeuilles. Valeurs seules, sans macro ni lien.
 
 ## 5. Signification des couleurs
-[saisie] Cellule colorée (Paramètres) | À saisir par l'utilisateur. Tout le reste est écrit par les macros.
+[saisie] Cellule jaune (Paramètres) | À saisir par l'utilisateur. Tout le reste est écrit par les macros.
 [entete] En-tête gris | Titres des tableaux écrits par les macros.
 [gain] Vert (Scenarios) | Gain par rapport à la situation de base.
 [perte] Rose (Scenarios) | Perte par rapport à la situation de base.

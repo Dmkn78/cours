@@ -1,12 +1,10 @@
 Attribute VB_Name = "modRapport"
 Option Explicit
+Option Private Module
 
-' Rapport_Book_AAAAMMJJ.xlsx a partir du template
-' le template porte la mise en page, les titres et le graphique
-' la macro y met que des valeurs, dans des zones nommees R_xxx
-' pas de formule, pas de lien vers le classeur de calcul, pas de macro
-
-' etape 4 -> cree le rapport (la simu vient d'etre relancee juste avant). renvoie son chemin
+' etape 4 -> cree Rapport_Book_AAAAMMJJ.xlsx a partir du template (la simu vient d'etre relancee juste avant)
+' le template porte la mise en page et le graphique, ici on y met que des valeurs dans les zones R_xxx
+' renvoie le chemin du rapport
 Public Function ExporterRapport() As String
     Dim wbRapport As Workbook, cheminTemplate As String, cheminRapport As String
     Dim attrib As Variant, trades As Variant, pos As Variant, pf() As String, nbPf As Long
@@ -37,6 +35,7 @@ Public Function ExporterRapport() As String
     wbRapport.Close SaveChanges:=False
     Application.DisplayAlerts = True
     NoterLog NIV_INFO, "ExporterRapport", "Rapport cree : " & cheminRapport
+    MajStatut "E_Rapport", NomFichier(cheminRapport)
     ExporterRapport = "Rapport : " & cheminRapport
     Exit Function
 
@@ -56,30 +55,3 @@ Private Function CheminDuRapport(ByVal dateFinale As Date) As String
         "Fermer d'abord " & NomFichier(chemin) & " (deja ouvert dans Excel)."
     CheminDuRapport = chemin
 End Function
-
-' tout le tableau d'une feuille de resultats en 1 lecture, titres compris
-Private Function TableFeuille(ByVal ws As Worksheet) As Variant
-    TableFeuille = ws.Range(ws.Cells(LIG_TITRES, 1), ws.Cells(DerLigne(ws, 1), DerColonne(ws, LIG_TITRES))).Value
-End Function
-
-' zone nommee du template -> c'est la qu'on ecrit, peu importe le nom ou la place de l'onglet
-Public Function ZoneRapport(ByVal wb As Workbook, ByVal nomZone As String) As Range
-    Dim n As Name
-    For Each n In wb.Names
-        If n.Name = nomZone Then
-            Set ZoneRapport = n.RefersToRange
-            Exit Function
-        End If
-    Next n
-    Err.Raise ERR_FICHIER, "VBQ", "Zone nommee '" & nomZone & "' absente du template de rapport."
-End Function
-
-' recopie un onglet de resultats dans le rapport -> valeurs, formats, largeurs de col
-' collage special comme a la main, donc ni formule ni lien
-Private Sub CopierVersRapport(ByVal feuille As Worksheet, ByVal ancre As Range)
-    feuille.UsedRange.Copy
-    ancre.PasteSpecial Paste:=xlPasteValues
-    ancre.PasteSpecial Paste:=xlPasteFormats
-    ancre.PasteSpecial Paste:=xlPasteColumnWidths
-    Application.CutCopyMode = False
-End Sub

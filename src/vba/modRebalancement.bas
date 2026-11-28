@@ -1,7 +1,6 @@
-Attribute VB_Name = "modRegles"
+Attribute VB_Name = "modRebalancement"
 Option Explicit
-
-' regles du desk en fonctions pures, rien ici ne touche a Excel
+Option Private Module
 
 ' faut il rebalancer ce ssj aujourd'hui ?
 ' deltaCash = delta net (options + couverture) x spot, en EUR
@@ -25,17 +24,6 @@ Public Function EstFinSemaine(ByVal jour As Date, ByVal jourSuivant As Date) As 
 End Function
 
 ' lundi de la semaine d'une date
-Public Function LundiDe(ByVal jour As Date) As Date
+Private Function LundiDe(ByVal jour As Date) As Date
     LundiDe = jour - Weekday(jour, vbMonday) + 1
-End Function
-
-' frais d'un ajustement = x bp du montant traite, achat comme vente
-Public Function FraisTransac(ByVal montant As Double, ByVal coutBp As Double) As Double
-    FraisTransac = Abs(montant) * coutBp / BP_PAR_UNITE
-End Function
-
-' interets du cash entre 2 seances au taux de la veille (continu, ACT/365)
-' cash > 0 on touche, cash < 0 on paie le financement
-Public Function PortageCash(ByVal cashVeille As Double, ByVal tauxVeille As Double, ByVal nbJours As Long) As Double
-    PortageCash = cashVeille * (Exp(tauxVeille * nbJours / J_PAR_AN) - 1)
 End Function

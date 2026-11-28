@@ -1,5 +1,6 @@
 Attribute VB_Name = "modCouverture"
 Option Explicit
+Option Private Module
 
 ' PnL de la couverture = position de la veille x variation du spot
 Public Function PnLCouverture(ByVal lig As Long) As Double

@@ -1,5 +1,6 @@
 Attribute VB_Name = "modFormat"
 Option Explicit
+Option Private Module
 
 ' on efface tout sur une feuille de resultats avant de la reecrire
 Public Sub ViderFeuille(ByVal ws As Worksheet)

@@ -1,23 +1,6 @@
 Attribute VB_Name = "modBS"
 Option Explicit
 
-' Black-Scholes call / put europeens sans dividende
-' maturite en annees (jours calendaires / 365), taux et vol en decimal
-' marche aussi dans une cellule, ex =BS_Prix(100;105;0,5;0,02;0,2;"Call")
-' les grecques sont chacune dans leur module (modDelta, modGamma...)
-
-Private Const PI As Double = 3.14159265358979
-
-' N(x), cumul de la loi normale -> fonction native d'Excel
-Public Function LoiN(ByVal x As Double) As Double
-    LoiN = Application.WorksheetFunction.NormSDist(x)
-End Function
-
-' n(x), densite de la loi normale
-Public Function DensiteN(ByVal x As Double) As Double
-    DensiteN = Exp(-x * x / 2) / Sqr(2 * PI)
-End Function
-
 ' +1 pour un call, -1 pour un put -> on ecrit chaque formule 1 seule fois
 Public Function SigneOption(ByVal typeOption As String) As Long
     Select Case UCase(Trim(typeOption))
@@ -49,7 +32,8 @@ Public Function BS_d2(ByVal spot As Double, ByVal strike As Double, ByVal maturi
     BS_d2 = BS_d1(spot, strike, maturite, taux, vol) - vol * Sqr(maturite)
 End Function
 
-' prix du call ou du put
+' prix du call ou du put, maturite en annees (jours / 365), taux et vol en decimal
+' marche aussi dans une cellule, ex =BS_Prix(100;105;0,5;0,02;0,2;"Call")
 Public Function BS_Prix(ByVal spot As Double, ByVal strike As Double, ByVal maturite As Double, _
     ByVal taux As Double, ByVal vol As Double, ByVal typeOption As String) As Double
     Dim signe As Long, d1 As Double, d2 As Double, strikeActu As Double

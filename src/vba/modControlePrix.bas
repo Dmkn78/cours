@@ -1,5 +1,6 @@
 Attribute VB_Name = "modControlePrix"
 Option Explicit
+Option Private Module
 
 ' controle du sujet -> notre pricer doit retrouver le prix d'exec du blotter
 ' avec le spot, le taux, la vol et la maturite du jour du trade

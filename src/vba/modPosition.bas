@@ -1,5 +1,6 @@
 Attribute VB_Name = "modPosition"
 Option Explicit
+Option Private Module
 
 ' options encore en stock a la date finale, 1 lg par trade d'ouverture
 ' rangees par pf puis par ssj. renvoie le nb de lg

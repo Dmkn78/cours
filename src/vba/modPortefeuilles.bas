@@ -1,5 +1,6 @@
 Attribute VB_Name = "modPortefeuilles"
 Option Explicit
+Option Private Module
 
 ' col du comparatif -> 5 col d'activite, puis les 7 composantes de PnL (PF_PNL + composante)
 ' puis les 5 grecques en EUR (PF_GRECQUES + composante)
