@@ -30,7 +30,7 @@ outils/                   HORS PROJET : scripts Python qui ont servi à restruct
 ## À faire dans Excel avant de rendre
 
 La restructuration a été faite sur un poste **sans Excel**. Le code a été exécuté par LibreOffice et
-recoupé par une réplique Python, mais cinq points ne peuvent être validés que dans Excel. La liste
+recoupé par une réplique Python, mais quelques points ne peuvent être validés que dans Excel. La liste
 précise, avec la marche à suivre et le plan B, est dans `docs/AUDIT_ET_TESTS.md` (§4). En résumé :
 
 1. ouvrir `VBQ_Book_Options.xlsm`, activer les macros, vérifier que l'éditeur VBA compile

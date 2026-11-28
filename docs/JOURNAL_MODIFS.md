@@ -1,7 +1,7 @@
 # Journal des modifications
 
 Point de départ : `VBQ_23-11-2026_scenarios.xlsm` (22 modules standard, ~2 900 lignes).
-Point d'arrivée : `livrable/VBQ_Book_Options.xlsm` (14 modules standard, ~2 500 lignes commentaires
+Point d'arrivée : `livrable/VBQ_Book_Options.xlsm` (14 modules standard, ~2 600 lignes commentaires
 compris) + `Template_Rapport.xltx`.
 
 **Ce qui n'a pas changé : les résultats.** La logique financière d'origine était juste. Elle a été
@@ -57,7 +57,7 @@ limite*.
 - **Alternatives** — Un module de classe `clsBook` : plus élégant, mais hors de portée raisonnable
   après trois mois de VBA. Un seul gros module : illisible.
 - **Apport** — Voir `DOC_TECHNIQUE.md`, schéma 1.
-- **Limite** — `modMoteur` reste le plus long (~570 lignes, 26 procédures courtes). La relecture des
+- **Limite** — `modMoteur` reste le plus long (~580 lignes, 27 procédures courtes). La relecture des
   onglets en a été sortie (`modDonnees`) pour qu'il ne garde que la logique financière.
 
 ## 4. Structures de données : des `Type` imbriqués aux tableaux simples
@@ -184,7 +184,7 @@ limite*.
 
 - **Avant** — ~420 lignes dans trois modules, avec des valeurs attendues liées aux fichiers fournis
   (`P126 = 178357.385920499`, 862 lignes de journal…) : justes, mais cassées dès qu'une donnée bouge.
-- **Après** — `modTests` (98 lignes) teste les briques pures ; le contrôle PnL quotidien sert de
+- **Après** — `modTests` (une centaine de lignes) teste les briques pures ; le contrôle PnL quotidien sert de
   test permanent du moteur ; les scénarios de robustesse sont hors du classeur (`outils/tests_lo`).
 - **Pourquoi** — « Pas d'usine à tests » : tester ce qui ne dépend pas des données.
 

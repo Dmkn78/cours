@@ -251,5 +251,5 @@ grossit tant qu'on ne la vide pas.
 dans Excel. Un assistant IA a ensuite été utilisé pour auditer le code, le restructurer selon les
 conventions décrites au §2.2 et rédiger la documentation. La phase de restructuration s'est faite
 sur un poste sans Excel : les macros y ont été exécutées par LibreOffice et recoupées par la
-réplique Python. Cinq points dépendent d'Excel lui-même et sont à revalider dans Excel avant le
-rendu ; ils sont listés dans `AUDIT_ET_TESTS.md`.
+réplique Python. Quelques points dépendent d'Excel lui-même et sont à revalider dans Excel avant
+le rendu ; ils sont listés dans `AUDIT_ET_TESTS.md`.

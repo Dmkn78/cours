@@ -14,6 +14,8 @@ adaptations, appliquees ici et nulle part ailleurs (le classeur livre n'est pas 
 Ces 4 points ne sont donc PAS verifies ici et restent a controler dans Excel.
 Autre limite : SaveAs ... FileFormat:=xlOpenXMLWorkbook ecrit ici un fichier au format Excel 97 (LibreOffice
 ignore FileFormat). Le CONTENU du rapport est donc verifie, pas son format .xlsx (a controler dans Excel).
+Et le graphique : Chart.SetSourceData ne relie pas la plage sous LibreOffice (graphique vide dans le
+fichier enregistre). La table source est verifiee, pas le graphique lui-meme (a controler dans Excel).
 """
 import os
 import re

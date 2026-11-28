@@ -54,11 +54,11 @@ End Function
 
 ' Chemin complet d'un fichier : s'il n'est pas deja complet (C:\..., \\serveur\... ou /...)
 ' on le cherche a partir du dossier du classeur -> rien a changer d'un PC a l'autre
-Public Function CheminComplet(ByVal nomFichier As String) As String
-    If Mid(nomFichier, 2, 1) = ":" Or Left(nomFichier, 2) = "\\" Or Left(nomFichier, 1) = "/" Then
-        CheminComplet = nomFichier
+Public Function CheminComplet(ByVal nomOuChemin As String) As String
+    If Mid(nomOuChemin, 2, 1) = ":" Or Left(nomOuChemin, 2) = "\\" Or Left(nomOuChemin, 1) = "/" Then
+        CheminComplet = nomOuChemin
     Else
-        CheminComplet = ThisWorkbook.Path & Application.PathSeparator & nomFichier
+        CheminComplet = ThisWorkbook.Path & Application.PathSeparator & nomOuChemin
     End If
 End Function
 

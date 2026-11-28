@@ -4,7 +4,8 @@ Option Explicit
 ' ============================================================
 ' modRapport : fabrique Rapport_Book_AAAAMMJJ.xlsx a partir du template
 ' Le template porte la mise en page, les titres, les formats et le graphique.
-' La macro n'y depose que des valeurs, dans des zones nommees (R_xxx) :
+' La macro n'y depose que des valeurs (avec leurs formats pour les tableaux recopies),
+' dans des zones nommees (R_xxx) :
 '   - Attribution, Position, Scenarios, Journal : recopie des onglets de resultats
 '   - Synthese et Portefeuilles : agregats calcules ici a partir de ces memes onglets
 ' Aucune formule, aucun lien vers le classeur de calcul, pas de macro (.xlsx)
@@ -224,7 +225,8 @@ Private Sub CumulerPnL(ByRef attrib As Variant, ByRef cumul() As Variant)
     derLig = UBound(attrib, 1)
     colonnes = Array(AT_DELTA, AT_GAMMA, AT_VEGA, AT_THETA, AT_RHO, AT_RESIDUEL, AT_COUVERTURE, AT_FRAIS, AT_PORTAGE)
     ReDim cumul(LIG_TITRES To derLig, CU_DATE To CU_PORTAGE)
-    cumul(LIG_TITRES, CU_DATE) = "Date"
+    ' Le coin haut-gauche reste vide expres : Excel comprend alors que la 1re colonne (les dates)
+    ' sert d'axe et la 1re ligne de noms de series quand on donne la plage au graphique
     For lig = LIG_DEBUT To derLig
         cumul(lig, CU_DATE) = attrib(lig, AT_DATE)
     Next lig

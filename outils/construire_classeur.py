@@ -295,13 +295,11 @@ def retoucher_parametres(xml):
         assert f'macro="[0]!{ancienne}"' in xml, ancienne
         xml = xml.replace(f'macro="[0]!{ancienne}"', f'macro="[0]!{nouvelle}"')
     cellules = [
-        ("A1", "Book d'options couvert en delta - Paramètres (cellules colorées = à saisir, mode d'emploi dans l'onglet Notice)", 15),
+        ("A1", "Paramètres : cellules colorées = à saisir (mode d'emploi : onglet Notice)", 15),
         ("A5", "Coût de transaction (bp du montant traité)", "garder"),
         ("A6", "Seuil Delta Cash (€, stratégie Bande de delta)", "garder"),
         ("C6", "P_SeuilDeltaCash", "garder"), ("C7", "P_TolerancePrix", "garder"),
         ("C8", "P_ToleranceControle", "garder"), ("C9", "P_PlancherVol", "garder"),
-        ("A11", "Chocs de spot (variation relative, la grille peut s'allonger)", "garder"),
-        ("A12", "Chocs de vol (points de vol, la grille peut s'allonger)", "garder"),
         ("B14", "donnees_marche_delta_hedging.xlsx", "garder"),
         ("B15", "blotter_commun.xlsx", "garder"),
         ("B16", "Template_Rapport.xltx", "garder"),

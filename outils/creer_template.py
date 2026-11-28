@@ -98,7 +98,8 @@ nommer(wb, "R_Commentaire", ws, "$A$26")     # 5 lignes : A26 à A30
 entete(ws["A32"], "P&L cumulé par composante (EUR) - barres empilées, une barre par séance")
 
 # table du P&L cumulé (source du graphique), à droite de la zone imprimée
-for j, lib in enumerate(["Date", "Delta", "Gamma", "Vega", "Theta", "Rho", "Residuel", "Couverture", "Couts", "Portage"]):
+# (coin haut-gauche vide : Excel prend alors la 1re colonne comme axe et la 1re ligne comme noms de séries)
+for j, lib in enumerate([None, "Delta", "Gamma", "Vega", "Theta", "Rho", "Residuel", "Couverture", "Couts", "Portage"]):
     entete(ws.cell(4, 8 + j), lib)
     ws.column_dimensions[openpyxl.utils.get_column_letter(8 + j)].width = 13
     for lig in range(5, 400):
@@ -157,8 +158,13 @@ for nom, zone, texte, sous in (
     ws = wb.create_sheet(nom)
     titre(ws, texte, sous)
     nommer(wb, zone, ws, "$A$4")
-    ws.freeze_panes = "A5"
+    ws.freeze_panes = "B5" if nom == "Attribution_PnL" else "A5"
     mise_en_page(ws, paysage=True, lignes_titre="4:4")
+    if nom == "Attribution_PnL":
+        # une soixantaine de colonnes : illisible sur 1 page de large -> on laisse défiler, date répétée à gauche
+        ws.sheet_properties.pageSetUpPr.fitToPage = False
+        ws.page_setup.scale = 70
+        ws.print_title_cols = "A:A"
 
 ordre = ["Synthese", "Attribution_PnL", "Scenarios", "Position_Finale", "Journal", "Portefeuilles"]
 wb._sheets = [wb[n] for n in ordre]
